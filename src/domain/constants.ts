@@ -24,7 +24,7 @@ export const OWN_ABILITIES: Record<AbilityKey, number> = {
   str: 7,
   dex: 7,
   con: 12,
-  int: 7,
+  int: 10,
   wis: 18,
   cha: 21
 };
@@ -64,6 +64,7 @@ export const TABS: { id: TabKey; label: string; mobileLabel?: string }[] = [
   { id: 'combat', label: 'Бой' },
   { id: 'skills', label: 'Навыки' },
   { id: 'spells', label: 'Заклинания', mobileLabel: 'Магия' },
+  { id: 'summon', label: 'Призыв' },
   { id: 'abilities', label: 'Умения' },
   { id: 'build', label: 'Эйдолон' }
 ];
@@ -92,14 +93,14 @@ export const SKILLS: Skill[] = [
   { alias: 'knowledgeHistory', name: 'Знание (история)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'knowledgeLocal', name: 'Знание (краеведение)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'knowledgeArcana', name: 'Знание (магия)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
-  { alias: 'knowledgePlanes', name: 'Знание (планы)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
+  { alias: 'knowledgePlanes', name: 'Знание (планы)', ability: 'int', ranks: 2, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'knowledgeDungeoneering', name: 'Знание (подземелья)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'knowledgeNature', name: 'Знание (природа)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'knowledgeReligion', name: 'Знание (религия)', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'escapeArtist', name: 'Изворотливость', ability: 'dex', ranks: 0, classSkill: false, trainedOnly: false, misc: 0 },
   { alias: 'perform', name: 'Исполнение (____)', ability: 'cha', ranks: 0, classSkill: false, trainedOnly: false, misc: 0 },
-  { alias: 'useMagicDevice', name: 'Использование магических устройств', ability: 'cha', ranks: 1, classSkill: true, trainedOnly: true, misc: 0 },
-  { alias: 'spellcraft', name: 'Колдовство', ability: 'int', ranks: 0, classSkill: true, trainedOnly: true, misc: 0 },
+  { alias: 'useMagicDevice', name: 'Использование магических устройств', ability: 'cha', ranks: 3, classSkill: true, trainedOnly: true, misc: 0 },
+  { alias: 'spellcraft', name: 'Колдовство', ability: 'int', ranks: 3, classSkill: true, trainedOnly: true, misc: 0 },
   { alias: 'climb', name: 'Лазание', ability: 'str', ranks: 0, classSkill: false, trainedOnly: false, misc: 0 },
   { alias: 'heal', name: 'Лечение', ability: 'wis', ranks: 0, classSkill: false, trainedOnly: false, misc: 0 },
   { alias: 'sleightOfHand', name: 'Ловкость рук', ability: 'dex', ranks: 0, classSkill: false, trainedOnly: true, misc: 0 },

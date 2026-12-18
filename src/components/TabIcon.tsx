@@ -47,6 +47,16 @@ export function TabIcon({ tab }: { tab: TabKey }) {
     );
   }
 
+  if (tab === 'summon') {
+    return (
+      <svg {...common} strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="8.4" />
+        <circle cx="12" cy="12" r="4.3" />
+        <path d="M12 3.6v2.9M12 17.5v2.9M3.6 12h2.9M17.5 12h2.9M6.1 6.1l2.1 2.1M15.8 15.8l2.1 2.1M17.9 6.1l-2.1 2.1M8.2 15.8l-2.1 2.1" />
+      </svg>
+    );
+  }
+
   if (tab === 'abilities') {
     return (
       <svg {...common} strokeLinecap="round" strokeLinejoin="round">

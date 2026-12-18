@@ -13,12 +13,14 @@ import { CombatView } from './views/CombatView';
 import { OverviewView } from './views/OverviewView';
 import { SkillsView } from './views/SkillsView';
 import { SpellsView } from './views/SpellsView';
+import { SummonView } from './views/SummonView';
 
 const VIEWS = {
   overview: OverviewView,
   combat: CombatView,
   skills: SkillsView,
   spells: SpellsView,
+  summon: SummonView,
   abilities: AbilitiesView,
   build: BuildView
 } as const;

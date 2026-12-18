@@ -273,7 +273,7 @@ export function OverviewView() {
             </div>
             <div className="detail-lines">
               <p><span>Зрение</span><span>{vm.senses}</span></p>
-              <p><span>Навыки</span><span><strong>Внимание +12</strong> (3 пункта, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств +9</strong> (1 пункт, Харизма +5, класс +3)</span></p>
+              <p><span>Навыки</span><span><strong>Внимание +12</strong> (3 пункта, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств +11</strong> (3 пункта, Харизма +5, класс +3) · <strong>Колдовство +6</strong> (3 пункта, Интеллект +0, класс +3) · <strong>Знание (планы) +5</strong> (2 пункта, Интеллект +0, класс +3)</span></p>
               <p><span>Языки</span><span>Общий, эльфийский</span></p>
               <p><span title="Сопротивление урону">СУ</span><span>{vm.dr}</span></p>
             </div>

@@ -12,7 +12,7 @@ export type BuffKey =
   | 'stoneskin';
 
 export type SlotLevel = 1 | 2 | 3;
-export type TabKey = 'overview' | 'combat' | 'skills' | 'spells' | 'abilities' | 'build';
+export type TabKey = 'overview' | 'combat' | 'skills' | 'spells' | 'summon' | 'abilities' | 'build';
 export type Mode = 'fused' | 'unfused';
 export type ToastTone = '' | 'danger' | 'success';
 export type ModalKind = 'rest' | 'reset';
@@ -78,4 +78,17 @@ export interface RollEntry {
   id: number;
   text: string;
   tone: '' | 'miss' | 'crit';
+}
+
+export interface SummonCreature {
+  name: string;
+  href: string | null;
+  subtype: string | null;
+  starred: boolean;
+  elemental: boolean;
+}
+
+export interface SummonList {
+  level: 1 | 2 | 3 | 4;
+  creatures: SummonCreature[];
 }

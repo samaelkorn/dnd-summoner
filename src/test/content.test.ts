@@ -1,0 +1,28 @@
+import { describe, expect, it } from 'vitest';
+import { TABS } from '../domain/constants';
+import { FEAT_PATHS, SOURCE_PATHS, SPELL_PATHS } from '../domain/sources';
+import { SUMMON_MONSTER_IV_LISTS } from '../domain/summonData';
+
+describe('Справочник и навигация', () => {
+  it('содержит семь вкладок, включая отдельный призыв', () => {
+    expect(TABS).toHaveLength(7);
+    expect(new Set(TABS.map((tab) => tab.id)).size).toBe(7);
+    expect(TABS.map((tab) => tab.id)).toContain('summon');
+  });
+
+  it('хранит полные списки Summon Monster IV', () => {
+    expect(SUMMON_MONSTER_IV_LISTS.map((list) => list.level)).toEqual([1, 2, 3, 4]);
+    expect(SUMMON_MONSTER_IV_LISTS.map((list) => list.creatures.length)).toEqual([8, 12, 15, 16]);
+    expect(SUMMON_MONSTER_IV_LISTS.flatMap((list) => list.creatures)).toHaveLength(51);
+    expect(SUMMON_MONSTER_IV_LISTS.flatMap((list) => list.creatures).every((creature) => creature.name.length > 0)).toBe(true);
+  });
+
+  it('содержит пути к источникам для всех заклинаний и черт', () => {
+    expect(Object.keys(SPELL_PATHS)).toHaveLength(19);
+    expect(Object.values(SPELL_PATHS).every((path) => path.startsWith('/spell/'))).toBe(true);
+    expect(SPELL_PATHS['Призыв чудовища IV']).toBe('/spell/summonMonsterIV');
+    expect(Object.keys(FEAT_PATHS)).toHaveLength(5);
+    expect(FEAT_PATHS['Многорукий боец']).toBe('/feat/multiweaponFighting');
+    expect(SOURCE_PATHS.synthesist).toBe('/class/archetype/summoner/synthesist');
+  });
+});

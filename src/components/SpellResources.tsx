@@ -1,7 +1,10 @@
+import { ExternalLink } from './ExternalLink';
 import { JUMP_MAX, SUMMON_MAX } from '../domain/constants';
+import { SOURCE_PATHS, SPELL_PATHS, familyUrl } from '../domain/sources';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
+import { useUiStore } from '../state/uiStore';
 
 function Pips({ total, used }: { total: number; used: number }) {
   return (
@@ -18,8 +21,7 @@ export function SpellResources() {
   const state = useCharacterStore((store) => store.state);
   const useJump = useCharacterStore((store) => store.useJump);
   const undoJump = useCharacterStore((store) => store.undoJump);
-  const useSummon = useCharacterStore((store) => store.useSummon);
-  const undoSummon = useCharacterStore((store) => store.undoSummon);
+  const setTab = useUiStore((store) => store.setTab);
 
   return (
     <div className="grid" style={{ marginTop: 16 }}>
@@ -34,11 +36,19 @@ export function SpellResources() {
         <div className="resource-grid">
           <article className="resource-card">
             <div className="resource-head">
-              <h3>Творец прыжков</h3>
+              <h3>
+                <ExternalLink href={familyUrl(SOURCE_PATHS.synthesist)}>Творец прыжков</ExternalLink>
+              </h3>
               <span className="spell-tag">1 в день</span>
             </div>
             <p className="spell-desc">
-              Пока вы в слиянии, вы можете применить <strong>«Дверь в пространстве»</strong> как
+              Пока вы в слиянии, вы можете применить{' '}
+              <strong>
+                <ExternalLink href={familyUrl(SPELL_PATHS['Дверь в пространстве'])}>
+                  «Дверь в пространстве»
+                </ExternalLink>
+              </strong>{' '}
+              как
               заклинательную способность на себя и эйдолона. Дистанция на 7 уровне — 680 футов. Это
               стандартное действие.
             </p>
@@ -74,45 +84,30 @@ export function SpellResources() {
               атаку по возможности.
             </p>
           </article>
-          <article className="resource-card">
+          <article className="resource-card resource-card-cta">
             <div className="resource-head">
               <h3>Призыв чудовища IV</h3>
               <span className="spell-tag">8 в день</span>
             </div>
             <p className="spell-desc">
-              Вы применяете «Призыв чудовища IV» как заклинательную способность (стандартное действие).
-              Длительность — 7 минут. Способность использует ту же силу, что и призыв эйдолона; пока
-              эйдолон призван, она недоступна.
+              <strong>Основная боевая механика.</strong> Полные правила, счётчик и списки существ
+              1–4 кругов — на отдельной вкладке.
             </p>
-            <div className="resource-pips" id="summonPips" aria-hidden="true">
-              <Pips total={SUMMON_MAX} used={state.summonUsed} />
-            </div>
             <div className="resource-actions">
               <button
                 type="button"
-                className="btn ghost small"
-                data-action="use-summon"
-                disabled={controls.summonUseDisabled}
-                title={controls.summonUseTitle}
-                onClick={() => notify(useSummon())}
+                className="btn primary small"
+                data-action="open-summon-tab"
+                onClick={() => setTab('summon')}
               >
-                Использовать
-              </button>
-              <button
-                type="button"
-                className="btn ghost small"
-                data-action="undo-summon"
-                disabled={controls.summonUndoDisabled}
-                onClick={undoSummon}
-              >
-                Вернуть
+                Открыть вкладку «Призыв»
               </button>
               <span className="resource-remaining">
                 Осталось: {SUMMON_MAX - state.summonUsed} из {SUMMON_MAX}
               </span>
             </div>
             <p className="note">
-              Только когда эйдолон не призван. Сначала переключитесь в обычную форму.
+              Пока эйдолон призван, способность недоступна. Сначала переключитесь в обычную форму.
             </p>
           </article>
         </div>

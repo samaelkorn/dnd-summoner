@@ -295,8 +295,8 @@ export function calcSaves(state: CharacterState): SaveResult {
     wis,
     fort: BASE_SAVES.fort + con + shieldMeld,
     ref: BASE_SAVES.ref + dex + shieldMeld + haste,
-    will: BASE_SAVES.will + wis + 1 + shieldMeld,
-    enchant: BASE_SAVES.will + wis + 1 + shieldMeld + 2 + (state.fused ? 4 : 0)
+    will: BASE_SAVES.will + wis + shieldMeld,
+    enchant: BASE_SAVES.will + wis + shieldMeld + 2 + (state.fused ? 4 : 0)
   };
 }
 
@@ -424,7 +424,7 @@ export function calcDetails(state: CharacterState, ac: ACResult): DetailResult {
     dex,
     cmb: bab + str,
     cmd: 10 + bab + str + dex + dodge + charge,
-    init: dex + 2,
+    init: dex,
     speed,
     baseSpeed,
     touch: ac.touch,
@@ -521,8 +521,8 @@ export function buildBindings(
     ? `База ${details.baseSpeed} фт. + 30 фт. от «Ускорения».`
     : `База ${state.fused ? 'эйдолона 40 фт.' : '30 фт.'}`;
 
-  const initNote = `Ловкость ${signed(details.dex)}, штрих «Готовый к опасности» +2`;
-  const willSub = `база +5, Мудрость ${signed(saves.wis)}, штрих «Истово верующий» +1${fused ? ', Защита слияния +2' : ''}`;
+  const initNote = `Ловкость ${signed(details.dex)}`;
+  const willSub = `база +5, Мудрость ${signed(saves.wis)}${fused ? ', Защита слияния +2' : ''}`;
   const fortSub = `база +2, Выносливость ${signed(saves.con)}${fused ? ', Защита слияния +2' : ''}`;
   const refSub = `база +2, Ловкость ${signed(saves.dex)}${fused ? ', Защита слияния +2' : ''}${state.buffs.haste ? ', Ускорение +1' : ''}`;
   const enchantNote = `${signed(saves.enchant)} (народ +2${fused ? ', Верность +4' : ''})`;

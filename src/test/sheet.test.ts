@@ -38,8 +38,9 @@ describe('Расчёты листа', () => {
     expect(ac.flat).toBe(24);
     expect(saves.fort).toBe(5);
     expect(saves.ref).toBe(7);
-    expect(saves.will).toBe(12);
-    expect(saves.enchant).toBe(18);
+    expect(saves.will).toBe(11);
+    expect(saves.enchant).toBe(17);
+    expect(calcDetails(state, ac).init).toBe(3);
     expect(profile.rows).toHaveLength(6);
     expect(profile.rows[0].bonus).toBe(6);
     expect(profile.rows[0].damageDisplay).toBe('2д4+6');
@@ -61,7 +62,8 @@ describe('Расчёты листа', () => {
     expect(ac.flat).toBe(10);
     expect(saves.fort).toBe(3);
     expect(saves.ref).toBe(0);
-    expect(saves.will).toBe(10);
+    expect(saves.will).toBe(9);
+    expect(details.init).toBe(-2);
     expect(details.bab).toBe(5);
     expect(profile.rows).toHaveLength(1);
     expect(profile.rows[0].bonus).toBe(3);
@@ -116,13 +118,17 @@ describe('Расчёты листа', () => {
     const perception = SKILLS.find((skill) => skill.alias === 'perception');
     const umd = SKILLS.find((skill) => skill.alias === 'useMagicDevice');
     const spellcraft = SKILLS.find((skill) => skill.alias === 'spellcraft');
-    if (!perception || !umd || !spellcraft) throw new Error('Нет тестовых навыков');
+    const planes = SKILLS.find((skill) => skill.alias === 'knowledgePlanes');
+    if (!perception || !umd || !spellcraft || !planes) throw new Error('Нет тестовых навыков');
 
     expect(calcSkill(state, perception).total).toBe(12);
-    expect(calcSkill(state, umd).total).toBe(9);
-    expect(calcSkill(state, spellcraft).available).toBe(false);
+    expect(calcSkill(state, umd).total).toBe(11);
+    expect(calcSkill(state, spellcraft).available).toBe(true);
+    expect(calcSkill(state, spellcraft).total).toBe(6);
+    expect(calcSkill(state, planes).total).toBe(5);
     expect(SKILLS).toHaveLength(35);
     expect(SKILLS.filter((skill) => skill.classSkill)).toHaveLength(18);
+    expect(SKILLS.reduce((sum, skill) => sum + skill.ranks * (skill.classSkill ? 1 : 2), 0)).toBe(14);
   });
 
   it('пересчитывает физические навыки при смене формы', () => {
@@ -137,6 +143,9 @@ describe('Расчёты листа', () => {
     expect(vm.vm.chipAc).toBe('27');
     expect(vm.vm.heroDmg).toBe('2д4+6');
     expect(vm.vm.ownHp).toBe('42');
+    expect(vm.vm.int).toBe('10');
+    expect(vm.vm.intMod).toBe('+0');
+    expect(vm.vm.will).toBe('+11');
     expect(vm.hp.warning).toBeNull();
     expect(vm.controls.buffs.powerAttack.disabled).toBe(false);
   });

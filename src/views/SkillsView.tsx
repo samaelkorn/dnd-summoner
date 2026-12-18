@@ -18,7 +18,7 @@ export function SkillsView() {
           <div className="magic-stats skills-stats">
             <div className="magic-stat">
               <span>Пункты навыков</span>
-              <strong>7 из 7</strong>
+              <strong>14 из 14</strong>
             </div>
             <div className="magic-stat">
               <span>Классовые навыки</span>
@@ -30,7 +30,15 @@ export function SkillsView() {
             </div>
             <div className="magic-stat">
               <span>Использование магических устройств</span>
-              <strong>+9</strong>
+              <strong>+11</strong>
+            </div>
+            <div className="magic-stat">
+              <span>Колдовство</span>
+              <strong>+6</strong>
+            </div>
+            <div className="magic-stat">
+              <span>Знание (планы)</span>
+              <strong>+5</strong>
             </div>
           </div>
           <p className="skills-legend">
@@ -59,7 +67,7 @@ export function SkillsView() {
             </table>
           </div>
           <p className="skills-languages"><strong>Языки:</strong> Общий, эльфийский.</p>
-          <p id="skillsDesc" className="note">В колонке «Пункты» — вложенные пункты навыка. «Внимание» — неклассовый навык: его 3 пункта стоят 6 пунктов навыков; «Использование магических устройств» — 1 пункт. Всего израсходовано 7 из 7 пунктов навыков. В графе «Прочее» для Внимания: черта «Эксперт» +3 и народный бонус «Острые чувства» +2.</p>
+          <p id="skillsDesc" className="note">В колонке «Пункты» — вложенные пункты навыка. С Интеллектом 10 призыватель получает 2 пункта за уровень: 2 × 7 = 14 пунктов. «Внимание» — неклассовый навык: его 3 пункта стоят 6 пунктов навыков. Вложено также 3 пункта в «Использование магических устройств», 3 — в «Колдовство» и 2 — в «Знание (планы)». Итого 14 из 14. В графе «Прочее» для Внимания: черта «Эксперт» +3 и народный бонус «Острые чувства» +2.</p>
           <p className="note">Галочка даёт +3, только если в навык вложен хотя бы один пункт. Звёздочка означает, что без пунктов проверка невозможна. В слиянии физические навыки пересчитываются по Силе и Ловкости эйдолона.</p>
         </section>
       </div>

@@ -15,18 +15,10 @@ export function AttackList() {
               <strong>{row.label}</strong>
               <small>{row.sub}</small>
             </div>
-            <div className="attack-stat">
-              <span>Атака</span>
-              <strong>{row.bonus >= 0 ? `+${row.bonus}` : `−${Math.abs(row.bonus)}`}</strong>
-            </div>
-            <div className="attack-stat">
-              <span>Урон</span>
-              <strong>{row.damageDisplay}</strong>
-            </div>
             <div className="attack-actions">
               <button
                 type="button"
-                className="roll-btn"
+                className="roll-btn attack-roll"
                 data-action="roll-attack"
                 data-bonus={row.bonus}
                 data-crit={row.crit}
@@ -34,7 +26,11 @@ export function AttackList() {
                 aria-label={`Бросок атаки: ${row.label}, бонус ${row.bonus >= 0 ? '+' : '−'}${Math.abs(row.bonus)}`}
                 onClick={() => rollAttack(row)}
               >
-                Атака <span>{row.bonus >= 0 ? `+${row.bonus}` : `−${Math.abs(row.bonus)}`}</span>
+                <span className="roll-label">Атака</span>
+                <strong className="roll-value">
+                  {row.bonus >= 0 ? `+${row.bonus}` : `−${Math.abs(row.bonus)}`}
+                </strong>
+                <small className="roll-hint">д20</small>
               </button>
               <button
                 type="button"
@@ -45,7 +41,9 @@ export function AttackList() {
                 aria-label={`Бросок урона: ${row.label}, ${row.damageDisplay}`}
                 onClick={() => rollDamage(row.label, row.diceExpr)}
               >
-                Урон <span>{row.damageDisplay}</span>
+                <span className="roll-label">Урон</span>
+                <strong className="roll-value">{row.damageDisplay}</strong>
+                <small className="roll-hint">бросок</small>
               </button>
             </div>
           </div>
