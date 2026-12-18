@@ -10,6 +10,7 @@ import { useUiStore } from './state/uiStore';
 import { AbilitiesView } from './views/AbilitiesView';
 import { BuildView } from './views/BuildView';
 import { CombatView } from './views/CombatView';
+import { EquipmentView } from './views/EquipmentView';
 import { OverviewView } from './views/OverviewView';
 import { SkillsView } from './views/SkillsView';
 import { SpellsView } from './views/SpellsView';
@@ -22,6 +23,7 @@ const VIEWS = {
   spells: SpellsView,
   summon: SummonView,
   abilities: AbilitiesView,
+  equipment: EquipmentView,
   build: BuildView
 } as const;
 

@@ -185,7 +185,7 @@ export function BuildView() {
           </section>
         </div>
         <div className="grid" style={{marginTop: 16}}>
-          <section className="card" aria-labelledby="mathTitle">
+          <section className="card span-2" aria-labelledby="mathTitle">
             <div className="card-head">
               <div>
                 <span className="eyebrow">Проверка чисел</span>
@@ -201,21 +201,6 @@ export function BuildView() {
               <li><strong>ПЗ</strong> = 42 своих (8 + 6 × 4,5 + 7 × 1) и 39 временных (6 × 5,5 + 6 × 1).</li>
               <li><strong>Заклинания</strong>: СЛ = 10 + круг + 5; ячейки 1-го круга 4 + 2, 2-го 3 + 2, 3-го 1 + 1 от Харизмы 21.</li>
             </ul>
-          </section>
-          <section className="card" aria-labelledby="gearTitle">
-            <div className="card-head">
-              <div>
-                <span className="eyebrow">По сборке</span>
-                <h2 id="gearTitle">Снаряжение</h2>
-              </div>
-            </div>
-            <ul className="plain-list">
-              <li><strong>Четыре фальшиона.</strong> Урон 2д4, критический диапазон 18–20 / ×2, двуручные, по 8 фунтов. Оружие не магическое, пока не включён «Волшебный удар».</li>
-              <li><strong>Сапоги скорости.</strong> 12 000 зм; 10 раундов ускорения в день, включение — свободное действие. В листе учтена одна пара.</li>
-              <li><strong>Компонентный мешочек.</strong> 5 зм; нужен для материальных компонентов заклинаний.</li>
-              <li><strong>Прочее.</strong> Дорожная одежда, плащ, заплечный мешок. Доспехи не включены: в слиянии они не работают, а вне слияния сборка полагается на заклинания и дистанцию.</li>
-            </ul>
-            <p className="note">Базовые числа листа не учитывают магические предметы. Сапоги скорости учитываются только при включённом эффекте «Ускорение».</p>
           </section>
         </div>
         <div className="grid" style={{marginTop: 16}}>

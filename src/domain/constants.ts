@@ -66,6 +66,7 @@ export const TABS: { id: TabKey; label: string; mobileLabel?: string }[] = [
   { id: 'spells', label: 'Заклинания', mobileLabel: 'Магия' },
   { id: 'summon', label: 'Призыв' },
   { id: 'abilities', label: 'Умения' },
+  { id: 'equipment', label: 'Снаряжение', mobileLabel: 'Вещи' },
   { id: 'build', label: 'Эйдолон' }
 ];
 

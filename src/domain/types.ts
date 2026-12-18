@@ -12,7 +12,7 @@ export type BuffKey =
   | 'stoneskin';
 
 export type SlotLevel = 1 | 2 | 3;
-export type TabKey = 'overview' | 'combat' | 'skills' | 'spells' | 'summon' | 'abilities' | 'build';
+export type TabKey = 'overview' | 'combat' | 'skills' | 'spells' | 'summon' | 'abilities' | 'equipment' | 'build';
 export type Mode = 'fused' | 'unfused';
 export type ToastTone = '' | 'danger' | 'success';
 export type ModalKind = 'rest' | 'reset';

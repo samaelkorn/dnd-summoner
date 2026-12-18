@@ -68,7 +68,7 @@ export function CombatView() {
               </button>
             </div>
           </div>
-          <p className="note">«Сокрушительный удар» доступен только в слиянии. «Ускорение» можно получить заклинанием или сапогами скорости. Включённые эффекты не следят за длительностью: снимайте их вручную.</p>
+          <p className="note">«Сокрушительный удар» доступен только в слиянии. «Ускорение» включается заклинанием. Включённые эффекты не следят за длительностью: снимайте их вручную.</p>
         </section>
         <section className="card notes-card span-2" aria-labelledby="combatNotesTitle">
           <div className="card-head">

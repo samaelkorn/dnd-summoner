@@ -4,10 +4,11 @@ import { FEAT_PATHS, SOURCE_PATHS, SPELL_PATHS } from '../domain/sources';
 import { SUMMON_MONSTER_IV_LISTS } from '../domain/summonData';
 
 describe('Справочник и навигация', () => {
-  it('содержит семь вкладок, включая отдельный призыв', () => {
-    expect(TABS).toHaveLength(7);
-    expect(new Set(TABS.map((tab) => tab.id)).size).toBe(7);
+  it('содержит восемь вкладок, включая призыв и снаряжение', () => {
+    expect(TABS).toHaveLength(8);
+    expect(new Set(TABS.map((tab) => tab.id)).size).toBe(8);
     expect(TABS.map((tab) => tab.id)).toContain('summon');
+    expect(TABS.map((tab) => tab.id)).toContain('equipment');
   });
 
   it('хранит полные списки Summon Monster IV', () => {

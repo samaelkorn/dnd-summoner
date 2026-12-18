@@ -66,6 +66,16 @@ export function TabIcon({ tab }: { tab: TabKey }) {
     );
   }
 
+  if (tab === 'equipment') {
+    return (
+      <svg {...common} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M8 7V5.8A4 4 0 0 1 16 5.8V7" />
+        <rect x="5" y="7" width="14" height="13" rx="4" />
+        <path d="M5 12h14M10 12v3h4v-3" />
+      </svg>
+    );
+  }
+
   return (
     <svg {...common} strokeLinejoin="round">
       <path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z" />
