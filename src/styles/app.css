@@ -435,23 +435,31 @@
 /* Skills: ranks and point costs are separate columns. */
 
 .skills-table {
-  min-width: 640px;
+  min-width: 560px;
 }
 
-.skill-ranks-cell,
-.skill-cost-cell {
+.skills-free-note {
+  margin: 12px 0 0;
+  padding: 8px 12px;
+  border: 1px solid rgba(212, 163, 82, 0.28);
+  border-radius: 10px;
+  color: var(--text-soft);
+  background: rgba(212, 163, 82, 0.08);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.skills-free-note strong {
+  color: var(--gold);
+}
+
+.skill-ranks-cell {
   color: var(--muted);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
-.skill-cost-cell {
-  color: var(--text-soft);
-  font-weight: 650;
-}
-
-.skill-ranks-total,
-.skill-cost-total {
+.skill-ranks-total {
   color: var(--accent-strong);
   font-weight: 700;
 }

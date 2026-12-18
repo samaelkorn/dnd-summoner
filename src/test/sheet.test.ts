@@ -129,8 +129,7 @@ describe('Расчёты листа', () => {
     expect(SKILLS).toHaveLength(35);
     expect(SKILLS.filter((skill) => skill.classSkill)).toHaveLength(18);
     expect(SKILLS.reduce((sum, skill) => sum + skill.ranks, 0)).toBe(11);
-    expect(perception.ranks * (perception.classSkill ? 1 : 2)).toBe(6);
-    expect(SKILLS.reduce((sum, skill) => sum + skill.ranks * (skill.classSkill ? 1 : 2), 0)).toBe(14);
+    expect(perception.classSkill).toBe(false);
   });
 
   it('пересчитывает физические навыки при смене формы', () => {
