@@ -438,21 +438,6 @@
   min-width: 560px;
 }
 
-.skills-free-note {
-  margin: 12px 0 0;
-  padding: 8px 12px;
-  border: 1px solid rgba(212, 163, 82, 0.28);
-  border-radius: 10px;
-  color: var(--text-soft);
-  background: rgba(212, 163, 82, 0.08);
-  font-size: 0.85rem;
-  line-height: 1.4;
-}
-
-.skills-free-note strong {
-  color: var(--gold);
-}
-
 .skill-ranks-cell {
   color: var(--muted);
   font-variant-numeric: tabular-nums;

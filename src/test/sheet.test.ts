@@ -121,14 +121,16 @@ describe('Расчёты листа', () => {
     const planes = SKILLS.find((skill) => skill.alias === 'knowledgePlanes');
     if (!perception || !umd || !spellcraft || !planes) throw new Error('Нет тестовых навыков');
 
-    expect(calcSkill(state, perception).total).toBe(12);
-    expect(calcSkill(state, umd).total).toBe(11);
+    expect(calcSkill(state, perception).total).toBe(14);
+    expect(calcSkill(state, umd).total).toBe(12);
     expect(calcSkill(state, spellcraft).available).toBe(true);
     expect(calcSkill(state, spellcraft).total).toBe(6);
     expect(calcSkill(state, planes).total).toBe(5);
     expect(SKILLS).toHaveLength(35);
     expect(SKILLS.filter((skill) => skill.classSkill)).toHaveLength(18);
-    expect(SKILLS.reduce((sum, skill) => sum + skill.ranks, 0)).toBe(11);
+    expect(perception.ranks).toBe(5);
+    expect(umd.ranks).toBe(4);
+    expect(SKILLS.reduce((sum, skill) => sum + skill.ranks, 0)).toBe(14);
     expect(perception.classSkill).toBe(false);
   });
 
