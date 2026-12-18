@@ -6,6 +6,11 @@ import { rollSkill } from '../state/rollActions';
 
 export function SkillsTable() {
   const state = useCharacterStore((store) => store.state);
+  const totalRanks = SKILLS.reduce((sum, skill) => sum + skill.ranks, 0);
+  const totalCost = SKILLS.reduce(
+    (sum, skill) => sum + skill.ranks * (skill.classSkill ? 1 : 2),
+    0
+  );
 
   return (
     <>
@@ -13,10 +18,14 @@ export function SkillsTable() {
         const calc = calcSkill(state, skill);
         const label = skillLabel(skill);
         const pointsCost = skill.ranks * (skill.classSkill ? 1 : 2);
-        const pointsTitle =
+        const ranksTitle =
           skill.ranks > 0
-            ? `${skill.ranks} ${plural(skill.ranks, 'пункт', 'пункта', 'пунктов')} вложено; стоимость — ${pointsCost} ${plural(pointsCost, 'пункт', 'пункта', 'пунктов')} навыков`
-            : 'Пункты не вложены';
+            ? `${skill.ranks} ${plural(skill.ranks, 'ранг', 'ранга', 'рангов')} вложено`
+            : 'Ранги не вложены';
+        const costTitle =
+          pointsCost > 0
+            ? `Стоимость: ${pointsCost} ${plural(pointsCost, 'пункт', 'пункта', 'пунктов')} навыков`
+            : 'Пункты не потрачены';
         const miscTitle =
           skill.misc !== 0
             ? skill.alias === 'perception'
@@ -63,13 +72,16 @@ export function SkillsTable() {
                   <span className="skill-roll-label">д20</span>
                 </button>
               ) : (
-                <span className="skill-total-unavailable" title="Навык требует вложенных пунктов">
+                <span className="skill-total-unavailable" title="Навык требует вложенных рангов">
                   —
                 </span>
               )}
             </td>
-            <td className="skill-points-cell" title={pointsTitle}>
+            <td className="skill-ranks-cell" title={ranksTitle}>
               {skill.ranks > 0 ? skill.ranks : '—'}
+            </td>
+            <td className="skill-cost-cell" title={costTitle}>
+              {pointsCost > 0 ? pointsCost : '—'}
             </td>
             <td className="skill-misc-cell" title={miscTitle}>
               {skill.misc !== 0 ? signed(skill.misc) : '—'}
@@ -77,6 +89,14 @@ export function SkillsTable() {
           </tr>
         );
       })}
+      <tr className="is-total">
+        <td />
+        <td>Итого</td>
+        <td />
+        <td className="skill-ranks-total">{totalRanks}</td>
+        <td className="skill-cost-total">{totalCost}</td>
+        <td>—</td>
+      </tr>
     </>
   );
 }

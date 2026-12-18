@@ -24,7 +24,15 @@ export const EQUIPMENT_ITEMS: readonly EquipmentItem[] = [
     group: 'quick',
     quantity: 4,
     weightEach: 8,
-    note: 'Двуручный, 2д4, крит 18–20 / ×2.'
+    note: 'Двуручный, 2д4, крит 18–20 / ×2. По одному в каждой паре рук эйдолона.'
+  },
+  {
+    id: 'spare-falchion',
+    name: 'Фальшион (запасной)',
+    group: 'quick',
+    quantity: 1,
+    weightEach: 8,
+    note: 'Для дополнительной пары рук от «Эволюционного всплеска».'
   },
   {
     id: 'component-pouch',

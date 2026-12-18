@@ -370,6 +370,92 @@
   margin: 0;
 }
 
+/* Experience progress in the overview hero. */
+
+.hero-xp {
+  position: relative;
+  z-index: 1;
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 8px;
+}
+
+.hero-xp-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+
+.hero-xp-label {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hero-xp-value {
+  color: var(--text);
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.hero-xp-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.26);
+}
+
+.hero-xp-fill {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+  box-shadow: 0 0 14px var(--accent-soft);
+}
+
+.hero-xp-note {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  color: var(--muted-2);
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+/* Skills: ranks and point costs are separate columns. */
+
+.skills-table {
+  min-width: 640px;
+}
+
+.skill-ranks-cell,
+.skill-cost-cell {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.skill-cost-cell {
+  color: var(--text-soft);
+  font-weight: 650;
+}
+
+.skill-ranks-total,
+.skill-cost-total {
+  color: var(--accent-strong);
+  font-weight: 700;
+}
+
 /* Inventory, weight and carrying capacity. */
 
 .equipment-summary .equipment-total strong {

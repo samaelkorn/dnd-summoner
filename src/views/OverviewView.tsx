@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react';
+import { CHARACTER_EXPERIENCE, experiencePercent } from '../domain/progression';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
@@ -12,6 +13,9 @@ export function OverviewView() {
   const setAutoLink = useCharacterStore((store) => store.setAutoLink);
   const [amount, setAmount] = useState('10');
   const amountRef = useRef<HTMLInputElement>(null);
+  const xp = CHARACTER_EXPERIENCE;
+  const xpPercent = experiencePercent(xp.currentXp, xp.nextLevelXp);
+  const xpRemaining = Math.max(0, xp.nextLevelXp - xp.currentXp);
 
   const readAmount = (): number | null => {
     const parsed = Number(amount.trim());
@@ -61,6 +65,31 @@ export function OverviewView() {
             <div className="metric">
               <strong>{vm.heroDmg}</strong>
               <small>урон фальшиона</small>
+            </div>
+          </div>
+          <div className="hero-xp" aria-label="Опыт">
+            <div className="hero-xp-head">
+              <span className="hero-xp-label">Опыт</span>
+              <strong className="hero-xp-value">
+                {xp.currentXp.toLocaleString('ru-RU')} / {xp.nextLevelXp.toLocaleString('ru-RU')}
+              </strong>
+            </div>
+            <div
+              className="hero-xp-track"
+              role="progressbar"
+              aria-label="Опыт до следующего уровня"
+              aria-valuemin={0}
+              aria-valuemax={xp.nextLevelXp}
+              aria-valuenow={xp.currentXp}
+              aria-valuetext={`${xp.currentXp.toLocaleString('ru-RU')} из ${xp.nextLevelXp.toLocaleString('ru-RU')} опыта`}
+            >
+              <span className="hero-xp-fill" style={{ width: `${xpPercent}%` }} />
+            </div>
+            <div className="hero-xp-note">
+              <span>
+                До {xp.level + 1} уровня — {xpRemaining.toLocaleString('ru-RU')} опыта
+              </span>
+              <span>Пока показан старт {xp.level} уровня; данные мастера будут подтягиваться из Google Таблицы.</span>
             </div>
           </div>
         </section>
@@ -273,7 +302,7 @@ export function OverviewView() {
             </div>
             <div className="detail-lines">
               <p><span>Зрение</span><span>{vm.senses}</span></p>
-              <p><span>Навыки</span><span><strong>Внимание +12</strong> (3 пункта, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств +11</strong> (3 пункта, Харизма +5, класс +3) · <strong>Колдовство +6</strong> (3 пункта, Интеллект +0, класс +3) · <strong>Знание (планы) +5</strong> (2 пункта, Интеллект +0, класс +3)</span></p>
+              <p><span>Навыки</span><span><strong>Внимание +12</strong> (3 ранга, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств +11</strong> (3 ранга, Харизма +5, класс +3) · <strong>Колдовство +6</strong> (3 ранга, Интеллект +0, класс +3) · <strong>Знание (планы) +5</strong> (2 ранга, Интеллект +0, класс +3)</span></p>
               <p><span>Языки</span><span>Общий, эльфийский</span></p>
               <p><span title="Сопротивление урону">СУ</span><span>{vm.dr}</span></p>
             </div>
