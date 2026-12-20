@@ -110,52 +110,53 @@ function RollGroup({ group }: { group: CombatRollGroup }) {
     >
       <h4 className="roll-group-title">{group.label}</h4>
 
-      <div className={`roll-result-row is-attack${attack?.autoMiss ? ' is-miss' : ''}`}>
-        <span className="roll-result-kind">Попадание</span>
-        <div className="roll-result-body">
-          {attack ? (
-            <>
-              <span className="roll-formula">
-                д20 = {attack.natural} {signed(group.bonus)} = <strong>{attack.total}</strong>
-              </span>
-              {attack.autoMiss ? <span className="roll-flag is-miss">автоматический промах</span> : null}
-              {attack.threat ? <span className="roll-flag is-crit">угроза крита</span> : null}
-            </>
-          ) : (
-            <span className="roll-not-yet">ещё не бросали</span>
-          )}
+      <div className="roll-result-pair">
+        <div className={`roll-result-row is-attack${attack?.autoMiss ? ' is-miss' : ''}`}>
+          <span className="roll-result-kind">Попадание</span>
+          <div className="roll-result-body">
+            {attack ? (
+              <>
+                <span className="roll-formula">
+                  д20 = {attack.natural} {signed(group.bonus)} = <strong>{attack.total}</strong>
+                </span>
+                {attack.autoMiss ? <span className="roll-flag is-miss">автоматический промах</span> : null}
+                {attack.threat ? <span className="roll-flag is-crit">угроза крита</span> : null}
+              </>
+            ) : (
+              <span className="roll-not-yet">ещё не бросали</span>
+            )}
+          </div>
+        </div>
+
+        <div className={`roll-result-row is-damage${damage ? ' is-rolled' : ''}`}>
+          <span className="roll-result-kind">Урон</span>
+          <div className="roll-result-body">
+            {damage ? (
+              <>
+                <span className="roll-damage-total">{damage.total}</span>
+                {damage.critical ? <span className="roll-flag is-crit">крит ×2</span> : null}
+                <span className="roll-damage-details">
+                  {damage.rolls.map((_, index) => (
+                    <span className="roll-formula" key={index}>
+                      {damage.critical ? `Бросок ${index + 1}: ` : ''}
+                      {damageInstanceText(damage, index, damage.critical)}
+                    </span>
+                  ))}
+                  {damage.critical ? (
+                    <span className="roll-damage-sum">
+                      {damage.instances.join(' + ')} = <strong>{damage.total}</strong>
+                    </span>
+                  ) : null}
+                </span>
+              </>
+            ) : (
+              <span className="roll-not-yet">ещё не бросали</span>
+            )}
+          </div>
         </div>
       </div>
 
       <ConfirmationBlock group={group} />
-
-      <div className={`roll-result-row is-damage${damage ? ' is-rolled' : ''}`}>
-        <span className="roll-result-kind">Урон</span>
-        <div className="roll-result-body">
-          {damage ? (
-            <>
-              <span className="roll-damage-total">{damage.total}</span>
-              {damage.critical ? <span className="roll-flag is-crit">крит ×2</span> : null}
-              <span className="roll-damage-details">
-                {damage.rolls.map((_, index) => (
-                  <span className="roll-formula" key={index}>
-                    {damage.critical ? `Бросок ${index + 1}: ` : ''}
-                    {damageInstanceText(damage, index, damage.critical)}
-                  </span>
-                ))}
-                {damage.critical ? (
-                  <span className="roll-damage-sum">
-                    {damage.instances.join(' + ')} = <strong>{damage.total}</strong>
-                  </span>
-                ) : null}
-              </span>
-            </>
-          ) : (
-            <span className="roll-not-yet">ещё не бросали</span>
-          )}
-        </div>
-      </div>
-
     </article>
   );
 }
@@ -169,15 +170,12 @@ export function RollLog({ average }: { average?: string }) {
   return (
     <section className="roll-panel" aria-labelledby="rollLogTitle">
       <div className="roll-panel-head">
-        <div className="roll-panel-heading">
-          <span className="eyebrow">Итоги хода</span>
-          <h3 id="rollLogTitle">Результаты бросков</h3>
-          <p>
-            Крит требует подтверждения.
-            {average ? ` Средний урон, если всё попадёт: ${average}.` : ''}
-          </p>
-        </div>
-        <div className="roll-total" aria-live="polite">
+        <h3 id="rollLogTitle">Результаты бросков</h3>
+        <div
+          className="roll-total"
+          aria-live="polite"
+          title={average ? `Средний урон, если всё попадёт: ${average}` : undefined}
+        >
           <span>Итоговый урон</span>
           <strong data-testid="total-damage">{total}</strong>
         </div>
@@ -194,8 +192,7 @@ export function RollLog({ average }: { average?: string }) {
       <div className="roll-log" id="rollLog" aria-live="polite">
         {groups.length === 0 ? (
           <div className="roll-empty">
-            Нажмите «Атака» или «Урон» в карточке атаки — результаты появятся здесь отдельно для каждой атаки и
-            будут суммироваться в итоговом уроне.
+            Нажмите «Атака» или «Урон» слева — результаты появятся здесь по каждой атаке.
           </div>
         ) : (
           <div className="roll-groups">

@@ -20,8 +20,10 @@ export function CombatView() {
             <small>Крит фальшиона: 18–20 / ×2. Крит укуса: 20 / ×2.</small>
           </div>
           <p className="attack-summary">{vm.attackSummary}</p>
-          <AttackList />
-          <RollLog average={vm.attackAverage} />
+          <div className="combat-board">
+            <AttackList />
+            <RollLog average={vm.attackAverage} />
+          </div>
         </section>
         <section className="card buff-card span-2" aria-labelledby="buffsTitle">
           <div className="card-head">

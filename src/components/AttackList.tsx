@@ -23,7 +23,7 @@ export function AttackList() {
             : autoMiss
               ? 'промах'
               : critPending
-                ? 'сначала крит'
+                ? 'крит?'
                 : 'бросок';
 
           return (
