@@ -125,4 +125,4 @@ export const SLOT_META: Record<SlotLevel, string> = {
 
 export const INITIAL_SKILL_RESULT = 'Нажмите «д20» в строке навыка, чтобы бросить проверку.';
 
-export const ROLL_LOG_LIMIT = 8;
+export const ROLL_LOG_LIMIT = 16;

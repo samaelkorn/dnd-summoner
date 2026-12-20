@@ -21,14 +21,7 @@ export function CombatView() {
           </div>
           <p className="attack-summary">{vm.attackSummary}</p>
           <AttackList />
-          <div className="attack-foot">
-            <div className="average">
-              <span>Средний урон, если все атаки попали</span>
-              <strong>{vm.attackAverage}</strong>
-              <span className="small muted">Без учёта попаданий, критических ударов и сопротивления урону.</span>
-            </div>
-            <RollLog />
-          </div>
+          <RollLog average={vm.attackAverage} />
         </section>
         <section className="card buff-card span-2" aria-labelledby="buffsTitle">
           <div className="card-head">

@@ -5,7 +5,7 @@ import {
   TABS,
   UI_STORAGE_KEY
 } from '../domain/constants';
-import type { ModalKind, RollEntry, TabKey, ToastTone } from '../domain/types';
+import type { CombatRollGroup, ModalKind, TabKey, ToastTone } from '../domain/types';
 
 interface ToastState {
   id: number;
@@ -16,12 +16,13 @@ interface ToastState {
 
 interface UiStore {
   activeTab: TabKey;
-  rollLog: RollEntry[];
+  rollLog: CombatRollGroup[];
   skillResult: string;
   modalKind: ModalKind | null;
   toast: ToastState;
   setTab: (tab: TabKey) => void;
-  addRoll: (text: string, tone: '' | 'miss' | 'crit') => void;
+  putRollGroup: (group: CombatRollGroup) => void;
+  updateRollGroup: (id: string, updater: (group: CombatRollGroup) => CombatRollGroup) => void;
   clearRollLog: () => void;
   setSkillResult: (text: string) => void;
   openModal: (kind: ModalKind) => void;
@@ -51,7 +52,6 @@ function storeTab(tab: TabKey): void {
   }
 }
 
-let nextRollId = 0;
 let nextToastId = 0;
 let toastTimer: number | undefined;
 
@@ -68,9 +68,18 @@ export const useUiStore = create<UiStore>((set, get) => ({
     storeTab(tab);
   },
 
-  addRoll: (text, tone = '') => {
-    const entry = { id: (nextRollId += 1), text, tone };
-    set({ rollLog: [entry, ...get().rollLog].slice(0, ROLL_LOG_LIMIT) });
+  putRollGroup: (group) => {
+    const rest = get().rollLog.filter((entry) => entry.id !== group.id);
+    const groups = [...rest, group]
+      .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      .slice(0, ROLL_LOG_LIMIT);
+    set({ rollLog: groups });
+  },
+
+  updateRollGroup: (id, updater) => {
+    set({
+      rollLog: get().rollLog.map((group) => (group.id === id ? updater(group) : group))
+    });
   },
 
   clearRollLog: () => set({ rollLog: [] }),

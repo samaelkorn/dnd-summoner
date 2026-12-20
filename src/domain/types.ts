@@ -74,10 +74,41 @@ export interface Feedback {
   duration?: number;
 }
 
-export interface RollEntry {
-  id: number;
-  text: string;
-  tone: '' | 'miss' | 'crit';
+export interface AttackRollResult {
+  natural: number;
+  total: number;
+  threat: boolean;
+  autoMiss: boolean;
+  autoHit: boolean;
+}
+
+export type ConfirmationStatus = 'pending' | 'confirmed' | 'failed';
+
+export interface ConfirmationRollResult {
+  natural: number;
+  total: number;
+  status: ConfirmationStatus;
+}
+
+export interface DamageRollResult {
+  expr: string;
+  critical: boolean;
+  rolls: number[][];
+  modifier: number;
+  instances: number[];
+  total: number;
+}
+
+export interface CombatRollGroup {
+  id: string;
+  label: string;
+  order: number;
+  kind: AttackRow['kind'];
+  bonus: number;
+  crit: number;
+  attack: AttackRollResult | null;
+  confirmation: ConfirmationRollResult | null;
+  damage: DamageRollResult | null;
 }
 
 export interface SummonCreature {
