@@ -124,23 +124,23 @@ export function SummonView() {
   const summonRoman = ['I', 'II', 'III', 'IV'][profile.summonTier - 1];
   const summonName = `Призыв чудовища ${summonRoman}`;
   const tier4 = profile.summonTier === 4;
-  const summonCountCards = [...COUNT_CARDS]
-    .filter((card) => card.level <= profile.summonTier)
-    .map((card) => {
-      if (profile.summonTier === 4) return card;
-      if (card.level === profile.summonTier) {
-        return { ...card, tag: `Список ${summonRoman}`, value: '1', unit: 'существо', detail: `Выберите одно существо из списка ${card.level} круга.` };
-      }
-      if (card.level === 3) {
-        return { ...card, tag: 'Список II', value: '1д3', unit: 'существа одного вида', detail: 'Существа из списка 2 круга. Все — одного вида.' };
-      }
-      return { ...card, tag: card.level === 2 ? 'Список II' : 'Список I', value: '1д4+1', unit: 'существ одного вида', detail: `Из списка 1${profile.summonTier >= 3 ? ' или 2' : ''} круга. Все существа — одного вида.` };
-    });
-  if (profile.summonTier === 2) summonCountCards[0] = { ...summonCountCards[0], tag: 'Список II' };
-  if (profile.summonTier === 3) {
-    summonCountCards[0] = { ...summonCountCards[0], tag: 'Список III' };
-    summonCountCards[1] = { ...summonCountCards[1], tag: 'Список II' };
-  }
+  const summonCountCards =
+    profile.summonTier === 4
+      ? COUNT_CARDS
+      : profile.summonTier === 3
+        ? [
+            { level: 3, tag: 'Список III', value: '1', unit: 'существо', detail: 'Выберите одно существо из списка 3 круга.' },
+            { level: 2, tag: 'Список II', value: '1д3', unit: 'существа одного вида', detail: 'Существа из списка 2 круга. Все — одного вида.' },
+            { level: 1, tag: 'Список I', value: '1д4+1', unit: 'существ одного вида', detail: 'Из списка 1 круга. Все существа — одного вида.' }
+          ]
+        : profile.summonTier === 2
+          ? [
+              { level: 2, tag: 'Список II', value: '1', unit: 'существо', detail: 'Выберите одно существо из списка 2 круга.' },
+              { level: 1, tag: 'Список I', value: '1д3', unit: 'существа одного вида', detail: 'Существа из списка 1 круга. Все — одного вида.' }
+            ]
+          : [
+              { level: 1, tag: 'Список I', value: '1', unit: 'существо', detail: 'Выберите одно существо из списка 1 круга.' }
+            ];
   const useSummon = useCharacterStore((store) => store.useSummon);
   const undoSummon = useCharacterStore((store) => store.undoSummon);
   const remaining = profile.summonMax - state.summonUsed;
@@ -163,7 +163,7 @@ export function SummonView() {
           </div>
           <p className="lead">
             «{summonName}» — классовая способность призывателя. В отличие от одноимённого заклинания,
-            эта версия применяется <strong>стандартным действием</strong> и длится <strong>1 минуту за уровень</strong> — {level} минут.
+            эта версия применяется <strong>стандартным действием</strong> и длится <strong>1 минуту за уровень</strong> — {profile.level} минут.
             Ячейки заклинаний не расходуются. Призванные существа появляются там, где вы укажете, и действуют в ваш ход.
           </p>
           <div className="magic-stats summon-stats">
