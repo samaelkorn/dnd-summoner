@@ -3,6 +3,7 @@ import {
   CHARACTER_LEVELS,
   LEVEL_PROFILES,
   getLevelProfile,
+  isSpellKnownAtLevel,
   knownSpellsAtLevel,
   normalizeLevel,
   skillsForLevel
@@ -135,6 +136,16 @@ describe('Профили уровней 1–8', () => {
     expect(knownSpellsAtLevel(4)).toEqual({ cantrips: 6, 1: 4, 2: 2, 3: 0 });
     expect(knownSpellsAtLevel(7)).toEqual({ cantrips: 6, 1: 5, 2: 4, 3: 2 });
     expect(knownSpellsAtLevel(8)).toEqual({ cantrips: 6, 1: 5, 2: 4, 3: 2 });
+
+    expect(isSpellKnownAtLevel('Магический доспех', 1)).toBe(true);
+    expect(isSpellKnownAtLevel('Омолодить эйдолон, низшее', 1)).toBe(true);
+    expect(isSpellKnownAtLevel('Щит', 1)).toBe(false);
+    expect(isSpellKnownAtLevel('Принудить к враждебности', 1)).toBe(false);
+    expect(isSpellKnownAtLevel('Щит', 2)).toBe(true);
+    expect(isSpellKnownAtLevel('Принудить к враждебности', 2)).toBe(false);
+    expect(isSpellKnownAtLevel('Принудить к враждебности', 3)).toBe(true);
+    expect(isSpellKnownAtLevel('Масло', 6)).toBe(false);
+    expect(isSpellKnownAtLevel('Масло', 7)).toBe(true);
   });
 });
 
