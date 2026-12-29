@@ -123,7 +123,18 @@ export function SummonView() {
   const profile = getLevelProfile(state.level);
   const summonRoman = ['I', 'II', 'III', 'IV'][profile.summonTier - 1];
   const summonName = `Призыв чудовища ${summonRoman}`;
-  const tier4 = profile.summonTier === 4;
+  const summonSpellKey = summonName;
+  const summonSpellUrl = familyUrl(
+    SPELL_PATHS[summonSpellKey] ?? SPELL_PATHS['Призыв чудовища IV']
+  );
+  const countRule =
+    profile.summonTier === 4
+      ? 'Для списка 4 круга призывается 1 существо, для списка 3 круга бросается 1д3, для списков 1 и 2 круга — 1д4+1.'
+      : profile.summonTier === 3
+        ? 'Для списка 3 круга призывается 1 существо, для списка 2 круга бросается 1д3, для списка 1 круга — 1д4+1.'
+        : profile.summonTier === 2
+          ? 'Для списка 2 круга призывается 1 существо, для списка 1 круга бросается 1д3.'
+          : 'Призывается 1 существо из списка 1 круга.';
   const summonCountCards =
     profile.summonTier === 4
       ? COUNT_CARDS
@@ -154,9 +165,7 @@ export function SummonView() {
             <div>
               <span className="eyebrow">Основная механика</span>
               <h2 id="summonTitle">
-                {tier4 ? (
-                  <ExternalLink href={familyUrl(SPELL_PATHS['Призыв чудовища IV'])}>{summonName}</ExternalLink>
-                ) : summonName}
+                <ExternalLink href={summonSpellUrl}>{summonName}</ExternalLink>
               </h2>
             </div>
             <small>Классовая заклинательная способность · {profile.summonMax} применений в день</small>
@@ -244,7 +253,7 @@ export function SummonView() {
           </div>
           <p className="note">
             При сотворении выбирается один список и один вид существ. Нельзя смешивать, например, волка и гигантского паука
-            в одном призыве. Для списка 3 круга бросается 1д3, для списков 1 и 2 круга — 1д4+1.
+            в одном призыве. {countRule}
           </p>
         </section>
       </div>
@@ -285,17 +294,17 @@ export function SummonView() {
             </div>
             <small>
               Текст способности:{' '}
-              <ExternalLink href={familyUrl(SPELL_PATHS['Призыв чудовища IV'])}>Summon Monster IV</ExternalLink>{' '}
+              <ExternalLink href={summonSpellUrl}>Summon Monster {summonRoman}</ExternalLink>{' '}
               · <ExternalLink href={familyUrl(SOURCE_PATHS.summoner)}>Призыватель</ExternalLink>
             </small>
           </div>
           <ul className="rule-list">
             <li><strong>Появление.</strong> Существа появляются в указанном месте и немедленно действуют в ваш ход: атакуют врагов так, как умеют. Если вы можете с ними общаться, вы задаёте им действия: не драться, драться с выбранным противником или делать иное.</li>
-            <li><strong>Один вид.</strong> В одном призыве все существа — одного вида. Количество зависит от выбранного списка: 1 существо из списка 4 круга, 1д3 из списка 3 круга или 1д4+1 из списка 1 или 2 круга.</li>
+            <li><strong>Один вид.</strong> В одном призыве все существа — одного вида. {countRule}</li>
             <li><strong>Один активный призыв.</strong> У призывателя одновременно может быть только один активный эффект призыва чудовища. Повторное применение способности заканчивает предыдущий призыв.</li>
             <li><strong>Эйдолон.</strong> Способность использует ту же силу, что и призыв эйдолона. Пока эйдолон призван (включая слияние), «Призыв чудовища» недоступен.</li>
             <li><strong>Ограничения существ.</strong> Призванное существо не может призывать других существ, пользоваться телепортацией или путешествием между планами. Его нельзя призвать в среду, где оно не может существовать. Заклинания и псевдозаклинания с дорогими материальными компонентами ему недоступны.</li>
-            <li><strong>Ресурс.</strong> 3 + модификатор Харизмы применений в день. При Харизме 21 это 8 применений; способность не расходует ячейки заклинаний. Длительность — 7 минут (1 минута за уровень призывателя).</li>
+            <li><strong>Ресурс.</strong> 3 + модификатор Харизмы применений в день. При Харизме {profile.ownAbilities.cha} это {profile.summonMax} применений; способность не расходует ячейки заклинаний. Длительность — {profile.level} минут (1 минута за уровень призывателя).</li>
           </ul>
         </section>
       </div>

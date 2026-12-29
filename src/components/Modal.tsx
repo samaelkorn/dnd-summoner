@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { INITIAL_SKILL_RESULT } from '../domain/constants';
+import { getLevelProfile } from '../domain/levels';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useUiStore } from '../state/uiStore';
@@ -12,6 +13,8 @@ export function Modal() {
   const performRest = useCharacterStore((store) => store.performRest);
   const performReset = useCharacterStore((store) => store.performReset);
   const eidolonDead = useCharacterStore((store) => store.state.eidolonDead);
+  const level = useCharacterStore((store) => store.state.level);
+  const profile = getLevelProfile(level);
   const lastFocused = useRef<HTMLElement | null>(null);
   const confirmButton = useRef<HTMLButtonElement>(null);
 
@@ -45,11 +48,13 @@ export function Modal() {
 
   const isRest = modalKind === 'rest';
   const title = isRest ? 'Завершить день?' : 'Сбросить лист?';
+  const summonName = `Призыв чудовища ${['I', 'II', 'III', 'IV'][profile.summonTier - 1]}`;
+  const restList = `Ячейки заклинаний${profile.jumpMax > 0 ? ', «Творец прыжков»' : ''} и «${summonName}» будут восстановлены, активные эффекты и временные пары рук сняты.`;
   const text = isRest
     ? eidolonDead
-      ? 'Ячейки заклинаний, «Творец прыжков» и «Призыв чудовища IV» будут восстановлены, активные эффекты и временные пары рук сняты. Эйдолон вернётся с половиной ПЗ — 19 — и не будет надет. ПЗ призывателя не изменятся.'
-      : 'Ячейки заклинаний, «Творец прыжков» и «Призыв чудовища IV» будут восстановлены, активные эффекты и временные пары рук сняты. ПЗ призывателя и эйдолона останутся как есть.'
-    : 'Все ПЗ, ячейки, счётчики и эффекты вернутся к исходному состоянию: слияние включено, ПЗ 42 + 39, ячейки полные. Это действие нельзя отменить.';
+      ? `${restList} Эйдолон вернётся с половиной ПЗ — ${profile.eidolonReturnHp} — и не будет надет. ПЗ призывателя не изменятся.`
+      : `${restList} ПЗ призывателя и эйдолона останутся как есть.`
+    : `Все ПЗ, ячейки, счётчики и эффекты вернутся к исходному состоянию ${level} уровня: слияние включено, ПЗ ${profile.ownHpMax} + ${profile.eidolonHpMax}, ячейки полные. Это действие нельзя отменить.`;
   const confirmLabel = isRest ? 'Начать новый день' : 'Сбросить';
   const confirmClass = isRest ? 'btn primary' : 'btn danger';
 

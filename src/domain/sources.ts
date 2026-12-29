@@ -18,6 +18,9 @@ export const SPELL_PATHS: Record<string, string> = {
   'Блестки': '/spell/glitterdust',
   'Эволюционный всплеск': '/spell/evolutionSurge',
   'Каменная кожа': '/spell/stoneskin',
+  'Призыв чудовища I': '/spell/summonMonsterI',
+  'Призыв чудовища II': '/spell/summonMonsterII',
+  'Призыв чудовища III': '/spell/summonMonsterIII',
   'Призыв чудовища IV': '/spell/summonMonsterIV',
   'Дверь в пространстве': '/spell/dimensionDoor'
 };

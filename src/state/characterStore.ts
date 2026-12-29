@@ -54,8 +54,9 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
   },
 
   performReset: () => {
-    set({ state: freshCharacterState(), levelSnapshots: {} });
-    return { message: 'Лист сброшен к исходному состоянию 7 уровня.', tone: 'success' };
+    const level = get().state.level;
+    set({ state: freshCharacterState(level), levelSnapshots: {} });
+    return { message: `Лист сброшен к исходному состоянию ${level} уровня.`, tone: 'success' };
   },
 
   setLevel: (requested) => {

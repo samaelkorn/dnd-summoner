@@ -304,11 +304,11 @@ export function OverviewView() {
               </div>
               <div className="detail-cell">
                 <span>Концентрация</span>
-                <strong>+12</strong>
+                <strong>{signed(level + Math.floor((profile.ownAbilities.cha - 10) / 2))}</strong>
               </div>
               <div className="detail-cell">
                 <span>Размер</span>
-                <strong>Средний</strong>
+                <strong>{fused && profile.isLarge ? 'Большой' : 'Средний'}</strong>
               </div>
             </div>
             <div className="detail-lines">

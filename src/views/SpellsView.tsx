@@ -3,30 +3,16 @@ import { ExternalLink } from '../components/ExternalLink';
 import { SlotTracker } from '../components/SlotTracker';
 import { SpellResources } from '../components/SpellResources';
 import { signed } from '../domain/dice';
-import { getLevelProfile, isSpellKnownAtLevel, knownSpellCount } from '../domain/levels';
+import {
+  CANTRIP_NAMES,
+  SPELL_NAMES,
+  getLevelProfile,
+  isSpellKnownAtLevel,
+  knownSpellCount
+} from '../domain/levels';
 import { SPELL_PATHS, familyUrl } from '../domain/sources';
 import { useCharacterStore } from '../state/characterStore';
 import { useUiStore } from '../state/uiStore';
-
-const CANTRIP_NAMES = [
-  'Обнаружение магии',
-  'Чтение магических текстов',
-  'Свет',
-  'Магическая рука',
-  'Божественное наставление',
-  'Сообщение'
-];
-const SPELL_NAMES: Record<1 | 2 | 3, string[]> = {
-  1: [
-    'Магический доспех',
-    'Щит',
-    'Принудить к враждебности',
-    'Омолодить эйдолон, низшее',
-    'Масло'
-  ],
-  2: ['Дубовая кожа', 'Ускорение', 'Эволюционный всплеск, меньший', 'Блестки'],
-  3: ['Эволюционный всплеск', 'Каменная кожа']
-};
 
 export function SpellsView() {
   const openModal = useUiStore((store) => store.openModal);

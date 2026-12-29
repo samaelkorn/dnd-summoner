@@ -91,6 +91,36 @@ export function knownSpellCount(spells: readonly string[], level: CharacterLevel
   return spells.filter((name) => isSpellKnownAtLevel(name, level)).length;
 }
 
+export const CANTRIP_NAMES = [
+  'Обнаружение магии',
+  'Чтение магических текстов',
+  'Свет',
+  'Магическая рука',
+  'Божественное наставление',
+  'Сообщение'
+];
+
+export const SPELL_NAMES: Record<SlotLevel, string[]> = {
+  1: [
+    'Магический доспех',
+    'Щит',
+    'Принудить к враждебности',
+    'Омолодить эйдолон, низшее',
+    'Масло'
+  ],
+  2: ['Дубовая кожа', 'Ускорение', 'Эволюционный всплеск, меньший', 'Блестки'],
+  3: ['Эволюционный всплеск', 'Каменная кожа']
+};
+
+export function knownSpellsAtLevel(level: CharacterLevel): { cantrips: number; 1: number; 2: number; 3: number } {
+  return {
+    cantrips: knownSpellCount(CANTRIP_NAMES, level),
+    1: knownSpellCount(SPELL_NAMES[1], level),
+    2: knownSpellCount(SPELL_NAMES[2], level),
+    3: knownSpellCount(SPELL_NAMES[3], level)
+  };
+}
+
 const EIDOLON_ABILITIES: Record<CharacterLevel, { str: number; dex: number; con: number }> = {
   1: { str: 14, dex: 14, con: 13 },
   2: { str: 15, dex: 15, con: 13 },

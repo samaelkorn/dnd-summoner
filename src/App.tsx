@@ -51,10 +51,15 @@ export function App() {
   const { hydrated } = useCharacterPersistence();
   const activeTab = useUiStore((store) => store.activeTab);
   const fused = useCharacterStore((store) => store.state.fused);
+  const level = useCharacterStore((store) => store.state.level);
 
   useLayoutEffect(() => {
     document.body.dataset.form = fused ? 'fused' : 'unfused';
   }, [fused]);
+
+  useLayoutEffect(() => {
+    document.title = `Злая Гусеница — лист персонажа ${level} уровня`;
+  }, [level]);
 
   if (!hydrated) {
     return <LoadingScreen />;

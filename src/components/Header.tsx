@@ -1,7 +1,10 @@
 import { CHARACTER_LEVELS } from '../domain/levels';
+import { INITIAL_SKILL_RESULT } from '../domain/constants';
+import type { CharacterLevel } from '../domain/types';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
+import { useUiStore } from '../state/uiStore';
 
 function Sigil() {
   return (
@@ -40,9 +43,20 @@ export function Header() {
   const level = useCharacterStore((store) => store.state.level);
   const setMode = useCharacterStore((store) => store.setMode);
   const setLevel = useCharacterStore((store) => store.setLevel);
+  const clearRollLog = useUiStore((store) => store.clearRollLog);
+  const setSkillResult = useUiStore((store) => store.setSkillResult);
 
   const changeMode = (mode: 'fused' | 'unfused') => {
     notify(setMode(mode));
+  };
+
+  const changeLevel = (entry: CharacterLevel) => {
+    const feedback = setLevel(entry);
+    if (feedback) {
+      clearRollLog();
+      setSkillResult(INITIAL_SKILL_RESULT);
+    }
+    notify(feedback);
   };
 
   return (
@@ -87,44 +101,46 @@ export function Header() {
         </div>
       </div>
 
-      <div className="status-strip" aria-label="Текущее состояние">
-        <div className={`status-pill${controls.chipAlert ? ' is-alert' : ''}`} id="formPill">
-          <span className="status-dot" aria-hidden="true" />
-          <span id="chipForm">{vm.chipForm}</span>
+      <div className="header-meta">
+        <div className="status-strip" aria-label="Текущее состояние">
+          <div className={`status-pill${controls.chipAlert ? ' is-alert' : ''}`} id="formPill">
+            <span className="status-dot" aria-hidden="true" />
+            <span id="chipForm">{vm.chipForm}</span>
+          </div>
+          <div className={`status-pill${controls.chipAlert ? ' is-alert' : ''}`} id="hpPill">
+            <span className="status-label">ПЗ</span>
+            <strong id="chipHp" title={controls.chipHpTitle}>
+              {vm.chipHp}
+            </strong>
+          </div>
+          <div className="status-pill">
+            <span className="status-label">КБ</span>
+            <strong id="chipAc">{vm.chipAc}</strong>
+          </div>
+          <div className="status-pill">
+            <span className="status-label">Эффекты</span>
+            <strong id="chipEffects" title={controls.chipEffectsTitle}>
+              {vm.chipEffects}
+            </strong>
+          </div>
         </div>
-        <div className={`status-pill${controls.chipAlert ? ' is-alert' : ''}`} id="hpPill">
-          <span className="status-label">ПЗ</span>
-          <strong id="chipHp" title={controls.chipHpTitle}>
-            {vm.chipHp}
-          </strong>
+        <div className="level-switch" role="group" aria-label="Уровень персонажа">
+          <span className="level-switch-label">Уровень</span>
+          {CHARACTER_LEVELS.map((entry) => (
+            <button
+              key={entry}
+              type="button"
+              className={`level-btn${entry === level ? ' is-active' : ''}`}
+              data-action="set-level"
+              data-level={entry}
+              aria-pressed={entry === level}
+              title={`Показать лист ${entry} уровня`}
+              onClick={() => changeLevel(entry)}
+            >
+              {entry}
+            </button>
+          ))}
         </div>
-        <div className="status-pill">
-          <span className="status-label">КБ</span>
-          <strong id="chipAc">{vm.chipAc}</strong>
-        </div>
-        <div className="status-pill">
-          <span className="status-label">Эффекты</span>
-          <strong id="chipEffects" title={controls.chipEffectsTitle}>
-            {vm.chipEffects}
-          </strong>
-        </div>
-      </div>
-      <div className="level-switch" role="group" aria-label="Уровень персонажа">
-        <span className="level-switch-label">Уровень</span>
-        {CHARACTER_LEVELS.map((entry) => (
-          <button
-            key={entry}
-            type="button"
-            className={`level-btn${entry === level ? ' is-active' : ''}`}
-            data-action="set-level"
-            data-level={entry}
-            aria-pressed={entry === level}
-            title={`Показать лист ${entry} уровня`}
-            onClick={() => notify(setLevel(entry))}
-          >
-            {entry}
-          </button>
-        ))}
       </div>
     </header>
   );

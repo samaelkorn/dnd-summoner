@@ -5,6 +5,14 @@ import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
 
+const UNLOCK_LEVEL: Partial<Record<BuffKey, number>> = {
+  haste: 4,
+  barkskin: 4,
+  powerAttack: 5,
+  arcaneStrike: 7,
+  stoneskin: 7
+};
+
 export function BuffGrid() {
   const { controls } = useSheetViewModel();
   const toggleBuff = useCharacterStore((store) => store.toggleBuff);
@@ -15,7 +23,7 @@ export function BuffGrid() {
     arcaneStrike: 'Быстрым действием: +2 к урону всем оружием, оружие считается магическим.',
     charge: '+2 к атакам, −2 к КБ до начала следующего хода. Вместе с «Наскоком» — полная атака.',
     haste: `+1 к атакам, КБ и испытаниям Реакции; +30 фт. скорости; дополнительная атака в полной атаке. ${level} раундов.`,
-    mageArmor: `+4 брони к КБ на ${level} часов. В слиянии не складывается с бронёй эйдолона +${profile.eidolonArmor}.`,
+    mageArmor: `+4 брони к КБ на ${level} часов. В слиянии действует больший бонус: броня эйдолона +${profile.eidolonArmor} или +4.`,
     shield: profile.shieldMeld > 0
       ? `+4 бонуса щита на ${level} минут; заменяет +${profile.shieldMeld} от «Защиты слияния».`
       : `+4 бонуса щита к КБ на ${level} минут.`,
@@ -39,7 +47,11 @@ export function BuffGrid() {
             onClick={() => notify(toggleBuff(key))}
           >
             <strong>{BUFF_LABELS[key]}</strong>
-            <small>{copy[key]}</small>
+            <small>
+              {profile.availableBuffs.includes(key)
+                ? copy[key]
+                : `Откроется на ${UNLOCK_LEVEL[key]} уровне.`}
+            </small>
             <span className="buff-mark">{control.mark}</span>
           </button>
         );

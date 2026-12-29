@@ -1436,9 +1436,19 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 8px;
-  padding-top: 8px;
-  border-top: 1px solid var(--line);
+  flex: 0 0 auto;
+}
+
+.header-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.header-meta .status-strip {
+  flex: 1 1 360px;
+  min-width: 0;
 }
 
 .level-switch-label {
