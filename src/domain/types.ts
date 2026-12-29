@@ -12,6 +12,7 @@ export type BuffKey =
   | 'stoneskin';
 
 export type SlotLevel = 1 | 2 | 3;
+export type CharacterLevel = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 export type TabKey = 'overview' | 'combat' | 'skills' | 'spells' | 'summon' | 'abilities' | 'equipment' | 'build';
 export type Mode = 'fused' | 'unfused';
 export type ToastTone = '' | 'danger' | 'success';
@@ -48,6 +49,7 @@ export interface AttackProfile {
 }
 
 export interface CharacterState {
+  level: CharacterLevel;
   fused: boolean;
   ownHp: number;
   eidolonHp: number;

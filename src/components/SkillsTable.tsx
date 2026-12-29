@@ -1,16 +1,18 @@
-import { SKILL_ABILITY_ABBR, SKILLS } from '../domain/constants';
+import { SKILL_ABILITY_ABBR } from '../domain/constants';
 import { plural, signed } from '../domain/dice';
+import { skillsForLevel } from '../domain/levels';
 import { calcSkill, skillLabel } from '../domain/rules';
 import { useCharacterStore } from '../state/characterStore';
 import { rollSkill } from '../state/rollActions';
 
 export function SkillsTable() {
   const state = useCharacterStore((store) => store.state);
-  const totalRanks = SKILLS.reduce((sum, skill) => sum + skill.ranks, 0);
+  const skills = skillsForLevel(state.level);
+  const totalRanks = skills.reduce((sum, skill) => sum + skill.ranks, 0);
 
   return (
     <>
-      {SKILLS.map((skill) => {
+      {skills.map((skill) => {
         const calc = calcSkill(state, skill);
         const label = skillLabel(skill);
         const ranksTitle =

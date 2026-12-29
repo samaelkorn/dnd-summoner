@@ -1,13 +1,23 @@
 import { ExternalLink } from '../components/ExternalLink';
 import { SkillsTable } from '../components/SkillsTable';
-import { SKILLS } from '../domain/constants';
+import { signed } from '../domain/dice';
+import { getLevelProfile, skillsForLevel } from '../domain/levels';
+import { calcSkill } from '../domain/rules';
+import { useCharacterStore } from '../state/characterStore';
 import { useUiStore } from '../state/uiStore';
 
 export function SkillsView() {
   const skillResult = useUiStore((store) => store.skillResult);
-  const availablePoints = 14;
-  const spentPoints = SKILLS.reduce((sum, skill) => sum + skill.ranks, 0);
-  const rankOf = (alias: string) => SKILLS.find((skill) => skill.alias === alias)?.ranks ?? 0;
+  const state = useCharacterStore((store) => store.state);
+  const profile = getLevelProfile(state.level);
+  const skills = skillsForLevel(state.level);
+  const availablePoints = profile.skillPoints;
+  const spentPoints = skills.reduce((sum, skill) => sum + skill.ranks, 0);
+  const rankOf = (alias: string) => skills.find((skill) => skill.alias === alias)?.ranks ?? 0;
+  const totalOf = (alias: string) => {
+    const skill = skills.find((entry) => entry.alias === alias);
+    return skill ? signed(calcSkill(state, skill).total) : '—';
+  };
 
   return (
     <>
@@ -31,19 +41,19 @@ export function SkillsView() {
             </div>
             <div className="magic-stat">
               <span>Внимание</span>
-              <strong>+14</strong>
+              <strong>{totalOf('perception')}</strong>
             </div>
             <div className="magic-stat">
               <span>Использование магических устройств</span>
-              <strong>+12</strong>
+              <strong>{totalOf('useMagicDevice')}</strong>
             </div>
             <div className="magic-stat">
               <span>Колдовство</span>
-              <strong>+6</strong>
+              <strong>{totalOf('spellcraft')}</strong>
             </div>
             <div className="magic-stat">
               <span>Знание (планы)</span>
-              <strong>+5</strong>
+              <strong>{totalOf('knowledgePlanes')}</strong>
             </div>
           </div>
           <p className="skills-legend">
@@ -72,7 +82,7 @@ export function SkillsView() {
             </table>
           </div>
           <p className="skills-languages"><strong>Языки:</strong> Общий, эльфийский.</p>
-          <p id="skillsDesc" className="note">Каждый вложенный пункт даёт 1 ранг навыка и +1 к проверке. Классовый навык при наличии хотя бы одного ранга получает ещё +3; неклассовый навык стоит столько же — один пункт за ранг. С Интеллектом 10 призыватель получает 2 пункта за уровень: 2 × 7 = 14. Сейчас распределено {spentPoints} пунктов ({spentPoints} рангов): Внимание {rankOf('perception')}, Использование магических устройств {rankOf('useMagicDevice')}, Колдовство {rankOf('spellcraft')}, Знание (планы) {rankOf('knowledgePlanes')}. В графе «Прочее» для Внимания: черта «Эксперт» +3 и народный бонус «Острые чувства» +2. <ExternalLink href="https://pathfinder.family/rules/skill">Правила навыков на pathfinder.family</ExternalLink></p>
+          <p id="skillsDesc" className="note">Каждый вложенный пункт даёт 1 ранг навыка и +1 к проверке. Классовый навык при наличии хотя бы одного ранга получает ещё +3; неклассовый навык стоит столько же — один пункт за ранг. С Интеллектом 10 призыватель получает 2 пункта за уровень: на {profile.level} уровне — {availablePoints}. Сейчас распределено {spentPoints} пунктов ({spentPoints} рангов): Внимание {rankOf('perception')}, Использование магических устройств {rankOf('useMagicDevice')}, Колдовство {rankOf('spellcraft')}, Знание (планы) {rankOf('knowledgePlanes')}. В графе «Прочее» для Внимания: черта «Эксперт» +3 и народный бонус «Острые чувства» +2. <ExternalLink href="https://pathfinder.family/rules/skill">Правила навыков на pathfinder.family</ExternalLink></p>
           <p className="note">Галочка даёт +3, только если в навык вложен хотя бы один пункт. Звёздочка означает, что без пунктов проверка невозможна. В слиянии физические навыки пересчитываются по Силе и Ловкости эйдолона.</p>
         </section>
       </div>

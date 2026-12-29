@@ -1,4 +1,3 @@
-import { EIDOLON_ABILITIES, OWN_ABILITIES } from '../domain/constants';
 import {
   LOAD_LABELS,
   calculateEquipmentWeights,
@@ -8,14 +7,13 @@ import {
   equipmentItemWeight
 } from '../domain/equipment';
 import type { CarryingCapacity, EquipmentItem, LoadLevel } from '../domain/equipment';
+import { getLevelProfile } from '../domain/levels';
 import { useCharacterStore } from '../state/characterStore';
 
 const WEIGHTS = calculateEquipmentWeights();
 const QUICK_ITEMS = equipmentByGroup('quick');
 const BACKPACK_ITEMS = equipmentByGroup('backpack');
 const WORN_ITEMS = equipmentByGroup('worn');
-const OWN_CAPACITY = carryingCapacity(OWN_ABILITIES.str);
-const EIDOLON_CAPACITY = carryingCapacity(EIDOLON_ABILITIES.str);
 
 interface CapacityForm {
   id: 'fused' | 'own';
@@ -23,21 +21,6 @@ interface CapacityForm {
   strength: number;
   capacity: CarryingCapacity;
 }
-
-const CAPACITY_FORMS: CapacityForm[] = [
-  {
-    id: 'fused',
-    label: 'В слиянии',
-    strength: EIDOLON_ABILITIES.str,
-    capacity: EIDOLON_CAPACITY
-  },
-  {
-    id: 'own',
-    label: 'Обычная форма',
-    strength: OWN_ABILITIES.str,
-    capacity: OWN_CAPACITY
-  }
-];
 
 function ItemWeightTable({ items, caption }: { items: EquipmentItem[]; caption: string }) {
   return (
@@ -103,7 +86,23 @@ function WornTable({ items }: { items: EquipmentItem[] }) {
 
 export function EquipmentView() {
   const fused = useCharacterStore((store) => store.state.fused);
-  const currentForm = fused ? CAPACITY_FORMS[0] : CAPACITY_FORMS[1];
+  const level = useCharacterStore((store) => store.state.level);
+  const profile = getLevelProfile(level);
+  const capacityForms: CapacityForm[] = [
+    {
+      id: 'fused',
+      label: 'В слиянии',
+      strength: profile.eidolonAbilities.str,
+      capacity: carryingCapacity(profile.eidolonAbilities.str)
+    },
+    {
+      id: 'own',
+      label: 'Обычная форма',
+      strength: profile.ownAbilities.str,
+      capacity: carryingCapacity(profile.ownAbilities.str)
+    }
+  ];
+  const currentForm = fused ? capacityForms[0] : capacityForms[1];
   const currentLoad: LoadLevel = classifyLoad(WEIGHTS.total, currentForm.capacity);
 
   return (
@@ -189,7 +188,7 @@ export function EquipmentView() {
             <small>Общий вес снаряжения: {WEIGHTS.total} фнт.</small>
           </div>
           <div className="capacity-grid">
-            {CAPACITY_FORMS.map((form) => {
+            {capacityForms.map((form) => {
               const load = classifyLoad(WEIGHTS.total, form.capacity);
               const isCurrent = form.id === (fused ? 'fused' : 'own');
               return (
@@ -229,7 +228,7 @@ export function EquipmentView() {
           </div>
           <p className="note">
             Нагрузка считается по общей массе всех вещей: надетого, быстрого доступа и рюкзака. В слиянии используется
-            Сила эйдолона 18, в обычной форме — своя Сила 7. «Над головой» — максимальный подъём; «приподнять» — вдвое
+            Сила эйдолона {profile.eidolonAbilities.str}, в обычной форме — своя Сила {profile.ownAbilities.str}. «Над головой» — максимальный подъём; «приподнять» — вдвое
             больше тяжёлой нагрузки; «толкать» — в пять раз больше.
           </p>
         </section>

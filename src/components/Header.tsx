@@ -1,3 +1,4 @@
+import { CHARACTER_LEVELS } from '../domain/levels';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
@@ -36,7 +37,9 @@ function Sigil() {
 export function Header() {
   const { vm, controls } = useSheetViewModel();
   const fused = useCharacterStore((store) => store.state.fused);
+  const level = useCharacterStore((store) => store.state.level);
   const setMode = useCharacterStore((store) => store.setMode);
+  const setLevel = useCharacterStore((store) => store.setLevel);
 
   const changeMode = (mode: 'fused' | 'unfused') => {
     notify(setMode(mode));
@@ -49,7 +52,7 @@ export function Header() {
           <Sigil />
           <div className="brand-text">
             <h1>Злая Гусеница</h1>
-            <p className="subtitle">Полуэльф · призыватель-синтезист · 7 уровень</p>
+            <p className="subtitle">Полуэльф · призыватель-синтезист · уровень {level}</p>
           </div>
         </div>
 
@@ -105,6 +108,23 @@ export function Header() {
             {vm.chipEffects}
           </strong>
         </div>
+      </div>
+      <div className="level-switch" role="group" aria-label="Уровень персонажа">
+        <span className="level-switch-label">Уровень</span>
+        {CHARACTER_LEVELS.map((entry) => (
+          <button
+            key={entry}
+            type="button"
+            className={`level-btn${entry === level ? ' is-active' : ''}`}
+            data-action="set-level"
+            data-level={entry}
+            aria-pressed={entry === level}
+            title={`Показать лист ${entry} уровня`}
+            onClick={() => notify(setLevel(entry))}
+          >
+            {entry}
+          </button>
+        ))}
       </div>
     </header>
   );

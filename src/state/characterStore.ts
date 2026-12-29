@@ -1,17 +1,11 @@
 import { create } from 'zustand';
 import {
   BUFF_KEYS,
-  EIDOLON_HP_MAX,
-  EIDOLON_RETURN_HP,
-  JUMP_MAX,
-  OWN_HP_MAX,
-  SLOT_MAX,
-  SUMMON_MAX,
-  TECH_MAX
 } from '../domain/constants';
+import { getLevelProfile, normalizeLevel } from '../domain/levels';
 import { freshCharacterState, sanitizeCharacterState } from '../domain/rules';
 import { plural } from '../domain/dice';
-import type { BuffKey, CharacterState, Feedback, Mode, SlotLevel } from '../domain/types';
+import type { BuffKey, CharacterLevel, CharacterState, Feedback, Mode, SlotLevel } from '../domain/types';
 
 function cloneState(state: CharacterState): CharacterState {
   return {
@@ -25,10 +19,16 @@ function positiveInteger(value: number): boolean {
   return Number.isFinite(value) && value > 0 && Number.isInteger(value);
 }
 
+function summonRoman(tier: 1 | 2 | 3 | 4): string {
+  return ['I', 'II', 'III', 'IV'][tier - 1];
+}
+
 interface CharacterStore {
   state: CharacterState;
+  levelSnapshots: Partial<Record<CharacterLevel, CharacterState>>;
   hydrate: (state: unknown) => void;
   performReset: () => Feedback;
+  setLevel: (level: CharacterLevel) => Feedback | null;
   setMode: (mode: Mode) => Feedback | null;
   applyDamage: (amount: number) => Feedback;
   healOwn: (amount: number) => Feedback;
@@ -47,14 +47,30 @@ interface CharacterStore {
 
 export const useCharacterStore = create<CharacterStore>((set, get) => ({
   state: freshCharacterState(),
+  levelSnapshots: {},
 
   hydrate: (state) => {
-    set({ state: sanitizeCharacterState(state) });
+    set({ state: sanitizeCharacterState(state), levelSnapshots: {} });
   },
 
   performReset: () => {
-    set({ state: freshCharacterState() });
-    return { message: 'Лист сброшен к исходному состоянию.', tone: 'success' };
+    set({ state: freshCharacterState(), levelSnapshots: {} });
+    return { message: 'Лист сброшен к исходному состоянию 7 уровня.', tone: 'success' };
+  },
+
+  setLevel: (requested) => {
+    const level = normalizeLevel(requested);
+    const current = get().state;
+    if (level === current.level) return null;
+    const snapshots = { ...get().levelSnapshots, [current.level]: cloneState(current) };
+    const target = snapshots[level];
+    const next = target ? sanitizeCharacterState(target) : freshCharacterState(level);
+    set({ state: next, levelSnapshots: snapshots });
+    const profile = getLevelProfile(level);
+    return {
+      message: `Уровень ${level}: ${profile.evolutionPool} пунктов эволюции, ПЗ ${profile.ownHpMax} + ${profile.eidolonHpMax}.`,
+      tone: 'success'
+    };
   },
 
   setMode: (mode) => {
@@ -62,8 +78,9 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     if (mode === 'fused') {
       if (state.fused) return null;
       if (state.eidolonDead) {
+        const profile = getLevelProfile(state.level);
         return {
-          message: 'Эйдолон погиб. Он вернётся на следующий день с 19 ПЗ.',
+          message: `Эйдолон погиб. Он вернётся на следующий день с ${profile.eidolonReturnHp} ПЗ.`,
           tone: 'danger'
         };
       }
@@ -178,17 +195,19 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     }
 
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     const before = state.ownHp;
-    const ownHp = Math.min(OWN_HP_MAX, state.ownHp + amount);
+    const ownHp = Math.min(profile.ownHpMax, state.ownHp + amount);
     set({ state: { ...state, ownHp } });
     return {
-      message: `Вы восстановили ${ownHp - before} ПЗ. Сейчас: ${ownHp} из ${OWN_HP_MAX}.`,
+      message: `Вы восстановили ${ownHp - before} ПЗ. Сейчас: ${ownHp} из ${profile.ownHpMax}.`,
       tone: 'success'
     };
   },
 
   healEidolon: (amount) => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     if (state.eidolonDead) {
       return {
         message:
@@ -201,10 +220,10 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     }
 
     const before = state.eidolonHp;
-    const eidolonHp = Math.min(EIDOLON_HP_MAX, state.eidolonHp + amount);
+    const eidolonHp = Math.min(profile.eidolonHpMax, state.eidolonHp + amount);
     set({ state: { ...state, eidolonHp } });
     return {
-      message: `Эйдолон восстановил ${eidolonHp - before} временных ПЗ. Сейчас: ${eidolonHp} из ${EIDOLON_HP_MAX}.`,
+      message: `Эйдолон восстановил ${eidolonHp - before} временных ПЗ. Сейчас: ${eidolonHp} из ${profile.eidolonHpMax}.`,
       tone: 'success'
     };
   },
@@ -212,6 +231,10 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
   toggleBuff: (key) => {
     if (!BUFF_KEYS.includes(key)) return null;
     const state = get().state;
+    const profile = getLevelProfile(state.level);
+    if (!profile.availableBuffs.includes(key)) {
+      return { message: 'Эта способность ещё недоступна на выбранном уровне.', tone: 'danger' };
+    }
     if (key === 'powerAttack' && !state.fused) {
       return { message: '«Сокрушительный удар» доступен только в слиянии.', tone: 'danger' };
     }
@@ -230,14 +253,15 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   adjustSurge: (delta) => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     if (!state.fused) {
       return { message: 'Временные эволюции доступны только в слиянии.', tone: 'danger' };
     }
-    const next = Math.max(0, Math.min(TECH_MAX, state.surgeArms + delta));
+    const next = Math.max(0, Math.min(profile.techMax, state.surgeArms + delta));
     if (next === state.surgeArms) return null;
     set({ state: { ...state, surgeArms: next } });
     if (delta > 0) {
-      const totalFalchions = 4 + next;
+      const totalFalchions = profile.armsPairs + next;
       return {
         message: `Добавлена временная пара рук: теперь ${totalFalchions} ${plural(totalFalchions, 'фальшион', 'фальшиона', 'фальшионов')}. Не забудьте потратить ячейку «Эволюционного всплеска».`,
         duration: 3600
@@ -248,36 +272,39 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   spendSlot: (level, spellName = '') => {
     const state = get().state;
-    if (state.slots[level] >= SLOT_MAX[level]) {
+    const profile = getLevelProfile(state.level);
+    if (profile.slotMax[level] <= 0 || state.slots[level] >= profile.slotMax[level]) {
       return { message: `Ячейки ${level}-го круга закончились.`, tone: 'danger' };
     }
     const next = { ...state, slots: { ...state.slots, [level]: state.slots[level] + 1 } };
     set({ state: next });
-    const left = SLOT_MAX[level] - next.slots[level];
+    const left = profile.slotMax[level] - next.slots[level];
     const subject = spellName ? `«${spellName}»` : `${level}-й круг`;
     return {
-      message: `Потрачена ячейка: ${subject}. Осталось ${left} из ${SLOT_MAX[level]}.`,
+      message: `Потрачена ячейка: ${subject}. Осталось ${left} из ${profile.slotMax[level]}.`,
       duration: 2600
     };
   },
 
   adjustSlot: (level, delta) => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     const current = state.slots[level];
-    const next = Math.max(0, Math.min(SLOT_MAX[level], current + delta));
+    const next = Math.max(0, Math.min(profile.slotMax[level], current + delta));
     if (next === current) return;
     set({ state: { ...state, slots: { ...state.slots, [level]: next } } });
   },
 
   useJump: () => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     if (!state.fused) {
       return { message: '«Творец прыжков» доступен только в слиянии.', tone: 'danger' };
     }
     if (state.ownHp <= 0) {
       return { message: 'Вы без сознания.', tone: 'danger' };
     }
-    if (state.makerJumpUsed >= JUMP_MAX) {
+    if (state.makerJumpUsed >= profile.jumpMax) {
       return { message: 'Сегодня «Творец прыжков» уже использован.', tone: 'danger' };
     }
     set({ state: { ...state, makerJumpUsed: state.makerJumpUsed + 1 } });
@@ -295,6 +322,8 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   useSummon: () => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
+    const summonName = `Призыв чудовища ${summonRoman(profile.summonTier)}`;
     if (state.fused) {
       return {
         message:
@@ -305,15 +334,15 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
     if (state.ownHp <= 0) {
       return { message: 'Вы без сознания.', tone: 'danger' };
     }
-    if (state.summonUsed >= SUMMON_MAX) {
+    if (state.summonUsed >= profile.summonMax) {
       return {
-        message: 'Все применения «Призыва чудовища IV» на сегодня израсходованы.',
+        message: `Все применения «${summonName}» на сегодня израсходованы.`,
         tone: 'danger'
       };
     }
     set({ state: { ...state, summonUsed: state.summonUsed + 1 } });
     return {
-      message: `«Призыв чудовища IV» использован. Осталось ${SUMMON_MAX - (state.summonUsed + 1)} из ${SUMMON_MAX}.`,
+      message: `«${summonName}» использован. Осталось ${profile.summonMax - (state.summonUsed + 1)} из ${profile.summonMax}.`,
       duration: 2600
     };
   },
@@ -336,6 +365,7 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
   performRest: () => {
     const state = get().state;
+    const profile = getLevelProfile(state.level);
     const returnedFromDeath = state.eidolonDead;
     const next = cloneState(state);
     next.slots = { 1: 0, 2: 0, 3: 0 };
@@ -355,14 +385,14 @@ export const useCharacterStore = create<CharacterStore>((set, get) => ({
 
     if (state.eidolonDead) {
       next.eidolonDead = false;
-      next.eidolonHp = EIDOLON_RETURN_HP;
+      next.eidolonHp = profile.eidolonReturnHp;
       next.fused = false;
     }
 
     set({ state: next });
     return {
       message: returnedFromDeath
-        ? 'Новый день. Ячейки и способности восстановлены; эйдолон вернулся с 19 ПЗ и не надет.'
+        ? `Новый день. Ячейки и способности восстановлены; эйдолон вернулся с ${profile.eidolonReturnHp} ПЗ и не надет.`
         : 'Новый день. Ячейки, способности и эффекты сброшены; ПЗ не изменились.',
       tone: 'success',
       duration: 3800

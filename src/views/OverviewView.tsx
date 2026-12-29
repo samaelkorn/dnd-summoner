@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react';
-import { CHARACTER_EXPERIENCE, experiencePercent } from '../domain/progression';
+import { signed } from '../domain/dice';
+import { getLevelProfile, skillsForLevel } from '../domain/levels';
+import { experienceForLevel, experiencePercent } from '../domain/progression';
+import { calcSkill } from '../domain/rules';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
 import { useSheetViewModel } from '../state/useSheetViewModel';
@@ -7,15 +10,23 @@ import { useSheetViewModel } from '../state/useSheetViewModel';
 export function OverviewView() {
   const { vm, hp, controls } = useSheetViewModel();
   const fused = useCharacterStore((store) => store.state.fused);
+  const level = useCharacterStore((store) => store.state.level);
+  const profile = getLevelProfile(level);
+  const skills = skillsForLevel(level);
   const applyDamage = useCharacterStore((store) => store.applyDamage);
   const healOwn = useCharacterStore((store) => store.healOwn);
   const healEidolon = useCharacterStore((store) => store.healEidolon);
   const setAutoLink = useCharacterStore((store) => store.setAutoLink);
   const [amount, setAmount] = useState('10');
   const amountRef = useRef<HTMLInputElement>(null);
-  const xp = CHARACTER_EXPERIENCE;
+  const xp = experienceForLevel(level);
   const xpPercent = experiencePercent(xp.currentXp, xp.nextLevelXp);
   const xpRemaining = Math.max(0, xp.nextLevelXp - xp.currentXp);
+  const skillTotal = (alias: string) => {
+    const skill = skills.find((entry) => entry.alias === alias);
+    return skill ? signed(calcSkill(useCharacterStore.getState().state, skill).total) : '—';
+  };
+  const skillRanks = (alias: string) => skills.find((entry) => entry.alias === alias)?.ranks ?? 0;
 
   const readAmount = (): number | null => {
     const parsed = Number(amount.trim());
@@ -302,7 +313,7 @@ export function OverviewView() {
             </div>
             <div className="detail-lines">
               <p><span>Зрение</span><span>{vm.senses}</span></p>
-              <p><span>Навыки</span><span><strong>Внимание +14</strong> (5 рангов, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств +12</strong> (4 ранга, Харизма +5, класс +3) · <strong>Колдовство +6</strong> (3 ранга, Интеллект +0, класс +3) · <strong>Знание (планы) +5</strong> (2 ранга, Интеллект +0, класс +3)</span></p>
+              <p><span>Навыки</span><span><strong>Внимание {skillTotal('perception')}</strong> ({skillRanks('perception')} рангов, Мудрость +4, Эксперт +3, народ +2) · <strong>Использование магических устройств {skillTotal('useMagicDevice')}</strong> ({skillRanks('useMagicDevice')} рангов, Харизма {signed(Math.floor((profile.ownAbilities.cha - 10) / 2))}, класс +3) · <strong>Колдовство {skillTotal('spellcraft')}</strong> ({skillRanks('spellcraft')} рангов, Интеллект +0, класс +3) · <strong>Знание (планы) {skillTotal('knowledgePlanes')}</strong> ({skillRanks('knowledgePlanes')} рангов, Интеллект +0, класс +3)</span></p>
               <p><span>Языки</span><span>Общий, эльфийский</span></p>
               <p><span title="Сопротивление урону">СУ</span><span>{vm.dr}</span></p>
             </div>

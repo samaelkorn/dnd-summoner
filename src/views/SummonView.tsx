@@ -1,5 +1,5 @@
 import { ExternalLink } from '../components/ExternalLink';
-import { SUMMON_MAX } from '../domain/constants';
+import { getLevelProfile } from '../domain/levels';
 import { SOURCE_PATHS, SPELL_PATHS, familyUrl } from '../domain/sources';
 import { SUMMON_MONSTER_IV_LISTS } from '../domain/summonData';
 import type { SummonList } from '../domain/types';
@@ -57,26 +57,31 @@ const COUNT_CARDS = [
   }
 ];
 
-function SummonPips({ used }: { used: number }) {
+function SummonPips({ used, total }: { used: number; total: number }) {
   return (
     <>
-      {Array.from({ length: SUMMON_MAX }, (_, index) => (
+      {Array.from({ length: total }, (_, index) => (
         <span key={index} className={`pip${index < used ? ' is-used' : ''}`} />
       ))}
     </>
   );
 }
 
-function SummonListCard({ list }: { list: SummonList }) {
-  const meta = LIST_META[list.level];
+function SummonListCard({ list, tier }: { list: SummonList; tier: 1 | 2 | 3 | 4 }) {
+  const quantity = list.level === tier ? '1 существо' : list.level === tier - 1 ? '1д3 существ' : '1д4+1 существ';
+  const note = list.level === tier
+    ? `Одно существо из списка ${list.level} круга.`
+    : list.level === tier - 1
+      ? `1д3 существ одного вида из списка ${list.level} круга.`
+      : `1д4+1 существ одного вида из списка 1–${tier - 2} круга.`;
   return (
     <article className="info-card summon-list-card" aria-labelledby={`summonList${list.level}`}>
       <div className="summon-list-head">
         <span className="eyebrow">Список {list.level} круга</span>
-        <span className="spell-tag">{meta.quantity}</span>
+        <span className="spell-tag">{quantity}</span>
       </div>
-      <h3 id={`summonList${list.level}`}>{meta.title}</h3>
-      <p className="summon-list-note">{meta.note}</p>
+      <h3 id={`summonList${list.level}`}>{LIST_META[list.level].title}</h3>
+      <p className="summon-list-note">{note}</p>
       <ul className="summon-creatures">
         {list.creatures.map((creature) => (
           <li className="summon-creature" key={`${list.level}-${creature.name}`}>
@@ -115,10 +120,31 @@ function SummonListCard({ list }: { list: SummonList }) {
 export function SummonView() {
   const { controls } = useSheetViewModel();
   const state = useCharacterStore((store) => store.state);
+  const profile = getLevelProfile(state.level);
+  const summonRoman = ['I', 'II', 'III', 'IV'][profile.summonTier - 1];
+  const summonName = `Призыв чудовища ${summonRoman}`;
+  const tier4 = profile.summonTier === 4;
+  const summonCountCards = [...COUNT_CARDS]
+    .filter((card) => card.level <= profile.summonTier)
+    .map((card) => {
+      if (profile.summonTier === 4) return card;
+      if (card.level === profile.summonTier) {
+        return { ...card, tag: `Список ${summonRoman}`, value: '1', unit: 'существо', detail: `Выберите одно существо из списка ${card.level} круга.` };
+      }
+      if (card.level === 3) {
+        return { ...card, tag: 'Список II', value: '1д3', unit: 'существа одного вида', detail: 'Существа из списка 2 круга. Все — одного вида.' };
+      }
+      return { ...card, tag: card.level === 2 ? 'Список II' : 'Список I', value: '1д4+1', unit: 'существ одного вида', detail: `Из списка 1${profile.summonTier >= 3 ? ' или 2' : ''} круга. Все существа — одного вида.` };
+    });
+  if (profile.summonTier === 2) summonCountCards[0] = { ...summonCountCards[0], tag: 'Список II' };
+  if (profile.summonTier === 3) {
+    summonCountCards[0] = { ...summonCountCards[0], tag: 'Список III' };
+    summonCountCards[1] = { ...summonCountCards[1], tag: 'Список II' };
+  }
   const useSummon = useCharacterStore((store) => store.useSummon);
   const undoSummon = useCharacterStore((store) => store.undoSummon);
-  const remaining = SUMMON_MAX - state.summonUsed;
-  const lists = [...SUMMON_MONSTER_IV_LISTS].sort((a, b) => b.level - a.level);
+  const remaining = profile.summonMax - state.summonUsed;
+  const lists = [...SUMMON_MONSTER_IV_LISTS].filter((list) => list.level <= profile.summonTier).sort((a, b) => b.level - a.level);
 
   return (
     <>
@@ -128,16 +154,16 @@ export function SummonView() {
             <div>
               <span className="eyebrow">Основная механика</span>
               <h2 id="summonTitle">
-                <ExternalLink href={familyUrl(SPELL_PATHS['Призыв чудовища IV'])}>
-                  Призыв чудовища IV
-                </ExternalLink>
+                {tier4 ? (
+                  <ExternalLink href={familyUrl(SPELL_PATHS['Призыв чудовища IV'])}>{summonName}</ExternalLink>
+                ) : summonName}
               </h2>
             </div>
-            <small>Классовая заклинательная способность · 8 применений в день</small>
+            <small>Классовая заклинательная способность · {profile.summonMax} применений в день</small>
           </div>
           <p className="lead">
-            «Призыв чудовища IV» — классовая способность призывателя. В отличие от одноимённого заклинания,
-            эта версия применяется <strong>стандартным действием</strong> и длится <strong>1 минуту за уровень</strong> — 7 минут.
+            «{summonName}» — классовая способность призывателя. В отличие от одноимённого заклинания,
+            эта версия применяется <strong>стандартным действием</strong> и длится <strong>1 минуту за уровень</strong> — {level} минут.
             Ячейки заклинаний не расходуются. Призванные существа появляются там, где вы укажете, и действуют в ваш ход.
           </p>
           <div className="magic-stats summon-stats">
@@ -147,7 +173,7 @@ export function SummonView() {
             </div>
             <div className="magic-stat">
               <span>Длительность</span>
-              <strong>7 минут</strong>
+              <strong>{profile.level} минут</strong>
             </div>
             <div className="magic-stat">
               <span>Дистанция</span>
@@ -155,17 +181,17 @@ export function SummonView() {
             </div>
             <div className="magic-stat">
               <span>Применений в день</span>
-              <strong>8</strong>
+              <strong>{profile.summonMax}</strong>
             </div>
           </div>
           <div className="summon-usage">
             <div className="summon-usage-copy">
               <span className="eyebrow">Заклинательные способности</span>
               <strong>
-                Осталось {remaining} из {SUMMON_MAX}
+                Осталось {remaining} из {profile.summonMax}
               </strong>
-              <div className="resource-pips" id="summonPips" aria-label={`Использовано ${state.summonUsed} из ${SUMMON_MAX}`}>
-                <SummonPips used={state.summonUsed} />
+              <div className="resource-pips" id="summonPips" aria-label={`Использовано ${state.summonUsed} из ${profile.summonMax}`}>
+                <SummonPips used={state.summonUsed} total={profile.summonMax} />
               </div>
             </div>
             <div className="resource-actions">
@@ -207,7 +233,7 @@ export function SummonView() {
             <small>Один вид существ на один призыв.</small>
           </div>
           <div className="summon-count-grid">
-            {COUNT_CARDS.map((card) => (
+            {summonCountCards.map((card) => (
               <article className="info-card summon-count-card" key={card.tag}>
                 <span className="mini-tag">{card.tag}</span>
                 <strong className="summon-count-value">{card.value}</strong>
@@ -234,7 +260,7 @@ export function SummonView() {
           </div>
           <div className="summon-list-grid">
             {lists.map((list) => (
-              <SummonListCard list={list} key={list.level} />
+              <SummonListCard list={list} tier={profile.summonTier} key={list.level} />
             ))}
           </div>
           <div className="summon-footnotes">

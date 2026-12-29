@@ -47,6 +47,16 @@ export function nextLevelXp(level: number): number {
   return LEVEL_START_XP[index];
 }
 
+export function experienceForLevel(level: number): ExperienceProgress {
+  const safeLevel = Math.max(1, Math.min(20, Math.trunc(level)));
+  return {
+    level: safeLevel,
+    currentXp: LEVEL_START_XP[safeLevel - 1],
+    nextLevelXp: nextLevelXp(safeLevel),
+    isPlaceholder: true
+  };
+}
+
 export function experiencePercent(currentXp: number, nextLevelXpValue: number): number {
   if (!Number.isFinite(nextLevelXpValue) || nextLevelXpValue <= 0) return 0;
   return Math.min(100, Math.max(0, (currentXp / nextLevelXpValue) * 100));

@@ -1,5 +1,5 @@
 import { ExternalLink } from './ExternalLink';
-import { JUMP_MAX, SUMMON_MAX } from '../domain/constants';
+import { getLevelProfile } from '../domain/levels';
 import { SOURCE_PATHS, SPELL_PATHS, familyUrl } from '../domain/sources';
 import { useCharacterStore } from '../state/characterStore';
 import { notify } from '../state/notify';
@@ -19,6 +19,8 @@ function Pips({ total, used }: { total: number; used: number }) {
 export function SpellResources() {
   const { controls } = useSheetViewModel();
   const state = useCharacterStore((store) => store.state);
+  const profile = getLevelProfile(state.level);
+  const summonName = `Призыв чудовища ${['I', 'II', 'III', 'IV'][profile.summonTier - 1]}`;
   const useJump = useCharacterStore((store) => store.useJump);
   const undoJump = useCharacterStore((store) => store.undoJump);
   const setTab = useUiStore((store) => store.setTab);
@@ -34,6 +36,7 @@ export function SpellResources() {
           <small>Не расходуют ячейки заклинаний.</small>
         </div>
         <div className="resource-grid">
+          {profile.jumpMax > 0 ? (
           <article className="resource-card">
             <div className="resource-head">
               <h3>
@@ -49,11 +52,11 @@ export function SpellResources() {
                 </ExternalLink>
               </strong>{' '}
               как
-              заклинательную способность на себя и эйдолона. Дистанция на 7 уровне — 680 футов. Это
+              заклинательную способность на себя и эйдолона. Дистанция на {profile.level} уровне — {profile.jumpRangeFeet} футов. Это
               стандартное действие.
             </p>
             <div className="resource-pips" id="jumpPips" aria-hidden="true">
-              <Pips total={JUMP_MAX} used={state.makerJumpUsed} />
+              <Pips total={profile.jumpMax} used={state.makerJumpUsed} />
             </div>
             <div className="resource-actions">
               <button
@@ -76,7 +79,7 @@ export function SpellResources() {
                 Вернуть
               </button>
               <span className="resource-remaining">
-                Осталось: {JUMP_MAX - state.makerJumpUsed} из {JUMP_MAX}
+                Осталось: {profile.jumpMax - state.makerJumpUsed} из {profile.jumpMax}
               </span>
             </div>
             <p className="note">
@@ -84,14 +87,15 @@ export function SpellResources() {
               атаку по возможности.
             </p>
           </article>
+          ) : null}
           <article className="resource-card resource-card-cta">
             <div className="resource-head">
-              <h3>Призыв чудовища IV</h3>
-              <span className="spell-tag">8 в день</span>
+              <h3>{summonName}</h3>
+              <span className="spell-tag">{profile.summonMax} в день</span>
             </div>
             <p className="spell-desc">
               <strong>Основная боевая механика.</strong> Полные правила, счётчик и списки существ
-              1–4 кругов — на отдельной вкладке.
+              1–{profile.summonTier} кругов — на отдельной вкладке.
             </p>
             <div className="resource-actions">
               <button
@@ -103,7 +107,7 @@ export function SpellResources() {
                 Открыть вкладку «Призыв»
               </button>
               <span className="resource-remaining">
-                Осталось: {SUMMON_MAX - state.summonUsed} из {SUMMON_MAX}
+                Осталось: {profile.summonMax - state.summonUsed} из {profile.summonMax}
               </span>
             </div>
             <p className="note">

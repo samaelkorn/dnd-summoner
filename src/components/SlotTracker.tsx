@@ -1,22 +1,28 @@
-import { SLOT_MAX, SLOT_META } from '../domain/constants';
+import { plural } from '../domain/dice';
+import { getLevelProfile } from '../domain/levels';
 import type { SlotLevel } from '../domain/types';
 import { useCharacterStore } from '../state/characterStore';
 
 export function SlotTracker() {
   const slots = useCharacterStore((store) => store.state.slots);
+  const level = useCharacterStore((store) => store.state.level);
+  const profile = getLevelProfile(level);
   const adjustSlot = useCharacterStore((store) => store.adjustSlot);
 
   return (
     <div className="slot-tracker" id="slotTracker" aria-label="Ячейки заклинаний">
-      {([1, 2, 3] as SlotLevel[]).map((level) => {
-        const max = SLOT_MAX[level];
-        const used = slots[level];
+      {([1, 2, 3] as SlotLevel[]).filter((spellLevel) => profile.slotMax[spellLevel] > 0).map((spellLevel) => {
+        const max = profile.slotMax[spellLevel];
+        const used = slots[spellLevel];
         const left = max - used;
+        const base = profile.spellBasePerDay[spellLevel];
+        const bonus = profile.spellBonus[spellLevel];
+        const meta = `${base} ${plural(base, 'базовая', 'базовые', 'базовых')} + ${bonus} от Харизмы`;
         return (
-          <div className="slot-row" key={level}>
+          <div className="slot-row" key={spellLevel}>
             <div className="slot-meta">
-              <strong>{level}-й круг</strong>
-              <small>{SLOT_META[level]}</small>
+              <strong>{spellLevel}-й круг</strong>
+              <small>{meta}</small>
             </div>
             <div className="pips" aria-hidden="true">
               {Array.from({ length: max }, (_, index) => (
@@ -28,11 +34,11 @@ export function SlotTracker() {
                 type="button"
                 className="icon-btn"
                 data-action="slot-minus"
-                data-level={level}
-                aria-label={`Вернуть ячейку ${level}-го круга`}
+                data-level={spellLevel}
+                aria-label={`Вернуть ячейку ${spellLevel}-го круга`}
                 title="Вернуть ячейку"
                 disabled={used === 0}
-                onClick={() => adjustSlot(level, -1)}
+                onClick={() => adjustSlot(spellLevel, -1)}
               >
                 −
               </button>
@@ -43,11 +49,11 @@ export function SlotTracker() {
                 type="button"
                 className="icon-btn"
                 data-action="slot-plus"
-                data-level={level}
-                aria-label={`Потратить ячейку ${level}-го круга`}
+                data-level={spellLevel}
+                aria-label={`Потратить ячейку ${spellLevel}-го круга`}
                 title="Потратить ячейку"
                 disabled={left === 0}
-                onClick={() => adjustSlot(level, 1)}
+                onClick={() => adjustSlot(spellLevel, 1)}
               >
                 +
               </button>

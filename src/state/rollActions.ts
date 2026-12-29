@@ -1,4 +1,4 @@
-import { SKILLS } from '../domain/constants';
+import { skillsForLevel } from '../domain/levels';
 import {
   isConfirmationPending,
   isCriticalConfirmed,
@@ -139,10 +139,10 @@ export function rollDamage(row: AttackRow, order = 0): void {
 }
 
 export function rollSkill(alias: string): void {
-  const skill = SKILLS.find((entry) => entry.alias === alias);
+  const state = useCharacterStore.getState().state;
+  const skill = skillsForLevel(state.level).find((entry) => entry.alias === alias);
   if (!skill) return;
 
-  const state = useCharacterStore.getState().state;
   const calc = calcSkill(state, skill);
   const label = skillLabel(skill);
   const ui = useUiStore.getState();

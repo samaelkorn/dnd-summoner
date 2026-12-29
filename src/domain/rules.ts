@@ -1,29 +1,16 @@
 import {
-  BARKSKIN_BONUS,
-  BASE_SAVES,
   BUFF_KEYS,
   BUFF_LABELS,
-  EIDOLON_ABILITIES,
-  EIDOLON_ARMOR,
-  EIDOLON_HP_MAX,
-  EIDOLON_NATURAL,
-  JUMP_MAX,
-  OWN_ABILITIES,
-  OWN_HP_MAX,
-  SHIELD_MELD,
-  SKILL_ABILITY_ABBR,
-  SLOT_MAX,
-  SUMMON_MAX,
-  TECH_MAX,
-  BAB_FUSED,
-  BAB_OWN
+  SKILL_ABILITY_ABBR
 } from './constants';
+import { getLevelProfile, normalizeLevel } from './levels';
 import { buildExpr, diceAverage, formatDecimal, mod, plural, prettyExpr, signed } from './dice';
 import type {
   AbilityKey,
   AttackProfile,
   AttackRow,
   BuffKey,
+  CharacterLevel,
   CharacterState,
   Skill,
   SlotLevel
@@ -36,6 +23,7 @@ export interface ACResult {
   shield: number;
   dodge: number;
   charge: number;
+  size: number;
   total: number;
   touch: number;
   flat: number;
@@ -67,6 +55,7 @@ export interface DetailResult {
 export interface SkillResult {
   abilityMod: number;
   classBonus: number;
+  sizeMod: number;
   total: number;
   available: boolean;
 }
@@ -121,11 +110,13 @@ export interface SheetViewModel {
   activeEffects: string[];
 }
 
-export function freshCharacterState(): CharacterState {
+export function freshCharacterState(level: CharacterLevel = 7): CharacterState {
+  const profile = getLevelProfile(level);
   return {
+    level,
     fused: true,
-    ownHp: OWN_HP_MAX,
-    eidolonHp: EIDOLON_HP_MAX,
+    ownHp: profile.ownHpMax,
+    eidolonHp: profile.eidolonHpMax,
     eidolonDead: false,
     slots: { 1: 0, 2: 0, 3: 0 },
     makerJumpUsed: 0,
@@ -155,8 +146,10 @@ function toBool(value: unknown, fallback = false): boolean {
 }
 
 export function sanitizeCharacterState(candidate: unknown): CharacterState {
-  const next = freshCharacterState();
   const source = candidate && typeof candidate === 'object' ? (candidate as Record<string, unknown>) : {};
+  const level = normalizeLevel(source.level);
+  const next = freshCharacterState(level);
+  const profile = getLevelProfile(level);
   const sourceSlots = source.slots && typeof source.slots === 'object'
     ? (source.slots as Record<string, unknown>)
     : {};
@@ -165,21 +158,21 @@ export function sanitizeCharacterState(candidate: unknown): CharacterState {
     : {};
 
   next.fused = toBool(source.fused, next.fused);
-  next.ownHp = clampInt(source.ownHp, 0, OWN_HP_MAX, next.ownHp);
-  next.eidolonHp = clampInt(source.eidolonHp, 0, EIDOLON_HP_MAX, next.eidolonHp);
+  next.ownHp = clampInt(source.ownHp, 0, profile.ownHpMax, next.ownHp);
+  next.eidolonHp = clampInt(source.eidolonHp, 0, profile.eidolonHpMax, next.eidolonHp);
   next.eidolonDead = toBool(source.eidolonDead, next.eidolonDead);
   next.slots = {
-    1: clampInt(sourceSlots[1], 0, SLOT_MAX[1], 0),
-    2: clampInt(sourceSlots[2], 0, SLOT_MAX[2], 0),
-    3: clampInt(sourceSlots[3], 0, SLOT_MAX[3], 0)
+    1: clampInt(sourceSlots[1], 0, profile.slotMax[1], 0),
+    2: clampInt(sourceSlots[2], 0, profile.slotMax[2], 0),
+    3: clampInt(sourceSlots[3], 0, profile.slotMax[3], 0)
   };
-  next.makerJumpUsed = clampInt(source.makerJumpUsed, 0, JUMP_MAX, 0);
-  next.summonUsed = clampInt(source.summonUsed, 0, SUMMON_MAX, 0);
-  next.surgeArms = clampInt(source.surgeArms, 0, TECH_MAX, 0);
+  next.makerJumpUsed = clampInt(source.makerJumpUsed, 0, profile.jumpMax, 0);
+  next.summonUsed = clampInt(source.summonUsed, 0, profile.summonMax, 0);
+  next.surgeArms = clampInt(source.surgeArms, 0, profile.techMax, 0);
   next.autoLink = toBool(source.autoLink, next.autoLink);
 
   for (const key of BUFF_KEYS) {
-    next.buffs[key] = toBool(sourceBuffs[key], next.buffs[key]);
+    next.buffs[key] = toBool(sourceBuffs[key], next.buffs[key]) && profile.availableBuffs.includes(key);
   }
 
   if (next.eidolonDead) {
@@ -208,21 +201,19 @@ export function sanitizeCharacterState(candidate: unknown): CharacterState {
 }
 
 export function currentPhys(state: CharacterState): Record<'str' | 'dex' | 'con', number> {
+  const profile = getLevelProfile(state.level);
   return state.fused
-    ? {
-        str: EIDOLON_ABILITIES.str,
-        dex: EIDOLON_ABILITIES.dex,
-        con: EIDOLON_ABILITIES.con
-      }
+    ? profile.eidolonAbilities
     : {
-        str: OWN_ABILITIES.str,
-        dex: OWN_ABILITIES.dex,
-        con: OWN_ABILITIES.con
+        str: profile.ownAbilities.str,
+        dex: profile.ownAbilities.dex,
+        con: profile.ownAbilities.con
       };
 }
 
 export function currentBab(state: CharacterState): number {
-  return state.fused ? BAB_FUSED : BAB_OWN;
+  const profile = getLevelProfile(state.level);
+  return state.fused ? profile.babFused : profile.babOwn;
 }
 
 export function canFuse(state: CharacterState): boolean {
@@ -241,13 +232,15 @@ export function getActiveEffects(state: CharacterState): string[] {
 }
 
 export function calcAC(state: CharacterState): ACResult {
+  const profile = getLevelProfile(state.level);
   const phys = currentPhys(state);
   const dex = mod(phys.dex);
-  const armor = Math.max(state.fused ? EIDOLON_ARMOR : 0, state.buffs.mageArmor ? 4 : 0);
-  const natural = (state.fused ? EIDOLON_NATURAL : 0) + (state.buffs.barkskin ? BARKSKIN_BONUS : 0);
-  const shield = Math.max(state.fused ? SHIELD_MELD : 0, state.buffs.shield ? 4 : 0);
+  const armor = Math.max(state.fused ? profile.eidolonArmor : 0, state.buffs.mageArmor ? 4 : 0);
+  const natural = (state.fused ? profile.eidolonNatural : 0) + (state.buffs.barkskin ? profile.barkskinBonus : 0);
+  const shield = Math.max(state.fused ? profile.shieldMeld : 0, state.buffs.shield ? 4 : 0);
   const dodge = state.buffs.haste ? 1 : 0;
   const charge = state.buffs.charge ? -2 : 0;
+  const size = state.fused ? profile.sizeAcPenalty : 0;
 
   return {
     dex,
@@ -256,9 +249,10 @@ export function calcAC(state: CharacterState): ACResult {
     shield,
     dodge,
     charge,
-    total: 10 + dex + armor + natural + shield + dodge + charge,
+    size,
+    total: 10 + dex + armor + natural + shield + dodge + charge + size,
     touch: 10 + dex + dodge + charge,
-    flat: 10 + armor + natural + shield + charge
+    flat: 10 + armor + natural + shield + charge + size
   };
 }
 
@@ -273,6 +267,7 @@ export function formatACBreak(ac: ACResult): string {
   add('щит', ac.shield);
   add('уклон.', ac.dodge);
   add('разбег', ac.charge);
+  add('размер', ac.size);
 
   let result = '10';
   for (const term of terms) {
@@ -282,25 +277,29 @@ export function formatACBreak(ac: ACResult): string {
 }
 
 export function calcSaves(state: CharacterState): SaveResult {
+  const profile = getLevelProfile(state.level);
   const phys = currentPhys(state);
   const con = mod(phys.con);
   const dex = mod(phys.dex);
-  const wis = mod(OWN_ABILITIES.wis);
-  const shieldMeld = state.fused ? SHIELD_MELD : 0;
+  const wis = mod(profile.ownAbilities.wis);
+  const shieldMeld = state.fused ? profile.shieldMeld : 0;
   const haste = state.buffs.haste ? 1 : 0;
+  const base = profile.baseSaves;
+  const devotion = state.fused && profile.devotion ? 4 : 0;
 
   return {
     con,
     dex,
     wis,
-    fort: BASE_SAVES.fort + con + shieldMeld,
-    ref: BASE_SAVES.ref + dex + shieldMeld + haste,
-    will: BASE_SAVES.will + wis + shieldMeld,
-    enchant: BASE_SAVES.will + wis + shieldMeld + 2 + (state.fused ? 4 : 0)
+    fort: base.fort + con + shieldMeld,
+    ref: base.ref + dex + shieldMeld + haste,
+    will: base.will + wis + shieldMeld,
+    enchant: base.will + wis + shieldMeld + 2 + devotion
   };
 }
 
 export function calcAttacks(state: CharacterState): AttackProfile {
+  const profile = getLevelProfile(state.level);
   const fused = state.fused;
   const bab = currentBab(state);
   const phys = currentPhys(state);
@@ -310,8 +309,9 @@ export function calcAttacks(state: CharacterState): AttackProfile {
   const powerAttack = fused && state.buffs.powerAttack;
   const arcaneStrike = state.buffs.arcaneStrike;
   const paPenalty = powerAttack ? 2 : 0;
-  const mwfPenalty = fused ? 4 : 0;
-  const attackBonus = bab + str + haste + charge - paPenalty - mwfPenalty;
+  const mwfPenalty = fused && profile.armsPairs > 1 ? 4 : 0;
+  const sizePenalty = fused ? profile.sizeAttackPenalty : 0;
+  const attackBonus = bab + str + haste + charge - paPenalty - mwfPenalty + sizePenalty;
 
   const strTwoHanded = str >= 0 ? Math.floor(str * 1.5) : str;
   const falchionBonus = strTwoHanded + (powerAttack ? 6 : 0) + (arcaneStrike ? 2 : 0);
@@ -319,7 +319,7 @@ export function calcAttacks(state: CharacterState): AttackProfile {
   const falchionDisplay = prettyExpr(falchionExpr);
 
   const biteBonus = Math.floor(str / 2) + (powerAttack ? 2 : 0) + (arcaneStrike ? 2 : 0);
-  const biteExpr = buildExpr('1d6', biteBonus);
+  const biteExpr = buildExpr(profile.biteDice, biteBonus);
   const biteDisplay = prettyExpr(biteExpr);
 
   const rows: AttackRow[] = [];
@@ -342,7 +342,7 @@ export function calcAttacks(state: CharacterState): AttackProfile {
       addFalchion('Основной фальшион — 2-я атака', 'фальшион · двуручный · крит 18–20 / ×2', attackBonus - 5);
     }
 
-    const offhandCount = 3 + (state.surgeArms > 0 ? state.surgeArms : 0);
+    const offhandCount = profile.armsPairs - 1 + (state.surgeArms > 0 ? state.surgeArms : 0);
     for (let index = 1; index <= offhandCount; index += 1) {
       addFalchion(
         `Внеочередной фальшион ${index}`,
@@ -363,7 +363,7 @@ export function calcAttacks(state: CharacterState): AttackProfile {
       kind: 'bite',
       label: 'Укус — вторичная атака',
       sub: 'вторичная естественная атака · крит 20 / ×2',
-      bonus: bab + str + haste + charge - paPenalty - 5,
+      bonus: bab + str + haste + charge - paPenalty - 5 + sizePenalty,
       crit: 20,
       diceExpr: biteExpr,
       damageDisplay: biteDisplay,
@@ -371,6 +371,9 @@ export function calcAttacks(state: CharacterState): AttackProfile {
     });
   } else {
     addFalchion('Фальшион', 'двумя руками · крит 18–20 / ×2', attackBonus);
+    if (bab >= 6) {
+      addFalchion('Фальшион — 2-я атака', 'двумя руками · крит 18–20 / ×2', attackBonus - 5);
+    }
     if (haste) {
       addFalchion(
         'Ускорение — дополнительная атака',
@@ -409,6 +412,7 @@ export function calcAttacks(state: CharacterState): AttackProfile {
 }
 
 export function calcDetails(state: CharacterState, ac: ACResult): DetailResult {
+  const profile = getLevelProfile(state.level);
   const phys = currentPhys(state);
   const bab = currentBab(state);
   const str = mod(phys.str);
@@ -422,8 +426,8 @@ export function calcDetails(state: CharacterState, ac: ACResult): DetailResult {
     bab,
     str,
     dex,
-    cmb: bab + str,
-    cmd: 10 + bab + str + dex + dodge + charge,
+    cmb: bab + str + (state.fused ? profile.sizeCmbBonus : 0),
+    cmd: 10 + bab + str + dex + dodge + charge + (state.fused ? profile.sizeCmbBonus : 0),
     init: dex,
     speed,
     baseSpeed,
@@ -433,17 +437,20 @@ export function calcDetails(state: CharacterState, ac: ACResult): DetailResult {
 }
 
 export function calcSkill(state: CharacterState, skill: Skill): SkillResult {
+  const profile = getLevelProfile(state.level);
   const phys = currentPhys(state);
   const score = ['str', 'dex', 'con'].includes(skill.ability)
     ? phys[skill.ability as 'str' | 'dex' | 'con']
-    : OWN_ABILITIES[skill.ability as AbilityKey];
+    : profile.ownAbilities[skill.ability as AbilityKey];
   const abilityMod = mod(score);
   const classBonus = skill.classSkill && skill.ranks > 0 ? 3 : 0;
+  const sizeMod = state.fused ? profile.sizeSkillModifiers[skill.alias] ?? 0 : 0;
 
   return {
     abilityMod,
     classBonus,
-    total: abilityMod + skill.ranks + classBonus + skill.misc,
+    sizeMod,
+    total: abilityMod + skill.ranks + classBonus + skill.misc + sizeMod,
     available: !skill.trainedOnly || skill.ranks > 0
   };
 }
@@ -459,9 +466,10 @@ export function buildBindings(
   details: DetailResult,
   profile: AttackProfile
 ) {
+  const levelProfile = getLevelProfile(state.level);
   const fused = state.fused;
   const phys = currentPhys(state);
-  const own = OWN_ABILITIES;
+  const own = levelProfile.ownAbilities;
   const activeEffects = getActiveEffects(state);
   const activeCount = activeEffects.length;
   const isUnconscious = state.ownHp <= 0;
@@ -484,19 +492,18 @@ export function buildBindings(
     heroEyebrow = 'Слияние недоступно';
     heroTitle = 'Эйдолон погиб';
     heroText =
-      'Эйдолон вернётся на следующий день с половиной ПЗ — 19. Пока вы в обычной форме.';
+      `Эйдолон вернётся на следующий день с половиной ПЗ — ${levelProfile.eidolonReturnHp}. Пока вы в обычной форме.`;
   } else if (!fused) {
     heroEyebrow = 'Обычная форма';
     heroTitle = 'Без эйдолона';
-    heroText =
-      'Эйдолон отпущен. Ваши характеристики снова свои: Сила 7, Ловкость 7, Выносливость 12; БМА +5. Слияние вернёт физические характеристики эйдолона, его броню и временные ПЗ.';
+    heroText = `Эйдолон отпущен. Ваши характеристики снова свои: Сила ${own.str}, Ловкость ${own.dex}, Выносливость ${own.con}; БМА ${signed(levelProfile.babOwn)}. Слияние вернёт физические характеристики эйдолона, его броню и временные ПЗ.`;
   } else {
     heroText = `В слиянии вы используете Силу, Ловкость и Выносливость эйдолона, его броню, естественную броню и БМА. Ваши ПЗ — ${state.ownHp}, временные ПЗ эйдолона — ${state.eidolonHp}.`;
   }
 
   let tempHpNote = 'Пока вы в слиянии, урон сначала уменьшает эти ПЗ. На нуле эйдолон погибает.';
   if (isDead) {
-    tempHpNote = 'Эйдолон погиб. На следующий день вернётся с 19 ПЗ (половина максимума).';
+    tempHpNote = `Эйдолон погиб. На следующий день вернётся с ${levelProfile.eidolonReturnHp} ПЗ (половина максимума).`;
   } else if (!fused) {
     tempHpNote = 'Временные ПЗ действуют только в слиянии. Сейчас эйдолон не надет.';
   }
@@ -519,13 +526,14 @@ export function buildBindings(
 
   const speedNote = state.buffs.haste
     ? `База ${details.baseSpeed} фт. + 30 фт. от «Ускорения».`
-    : `База ${state.fused ? 'эйдолона 40 фт.' : '30 фт.'}`;
+    : `База ${state.fused ? `эйдолона ${details.baseSpeed} фт.` : `${details.baseSpeed} фт.`}`;
 
   const initNote = `Ловкость ${signed(details.dex)}`;
-  const willSub = `база +5, Мудрость ${signed(saves.wis)}${fused ? ', Защита слияния +2' : ''}`;
-  const fortSub = `база +2, Выносливость ${signed(saves.con)}${fused ? ', Защита слияния +2' : ''}`;
-  const refSub = `база +2, Ловкость ${signed(saves.dex)}${fused ? ', Защита слияния +2' : ''}${state.buffs.haste ? ', Ускорение +1' : ''}`;
-  const enchantNote = `${signed(saves.enchant)} (народ +2${fused ? ', Верность +4' : ''})`;
+  const saveSuffix = fused && levelProfile.shieldMeld ? `, Защита слияния +${levelProfile.shieldMeld}` : '';
+  const willSub = `база +${levelProfile.baseSaves.will}, Мудрость ${signed(saves.wis)}${saveSuffix}`;
+  const fortSub = `база +${levelProfile.baseSaves.fort}, Выносливость ${signed(saves.con)}${saveSuffix}`;
+  const refSub = `база +${levelProfile.baseSaves.ref}, Ловкость ${signed(saves.dex)}${saveSuffix}${state.buffs.haste ? ', Ускорение +1' : ''}`;
+  const enchantNote = `${signed(saves.enchant)} (народ +2${fused && levelProfile.devotion ? ', Верность +4' : ''})`;
 
   return {
     chipForm,
@@ -540,9 +548,9 @@ export function buildBindings(
     heroDmg: profile.falchionDamageDisplay,
     hpTotal,
     ownHp: String(state.ownHp),
-    ownHpMax: String(OWN_HP_MAX),
+    ownHpMax: String(levelProfile.ownHpMax),
     tempHp: String(state.eidolonHp),
-    tempHpMax: String(EIDOLON_HP_MAX),
+    tempHpMax: String(levelProfile.eidolonHpMax),
     tempHpNote,
     ac: String(ac.total),
     acBreak: formatACBreak(ac),
@@ -551,7 +559,7 @@ export function buildBindings(
     speed: `${details.speed} фт.`,
     speedSub: speedNote,
     bab: signed(details.bab),
-    babSub: state.fused ? 'от эйдолона в слиянии' : 'свой, призыватель 7 уровня',
+    babSub: state.fused ? 'от эйдолона в слиянии' : `свой, призыватель ${levelProfile.level} уровня`,
     fort: signed(saves.fort),
     fortSub,
     ref: signed(saves.ref),
@@ -561,13 +569,13 @@ export function buildBindings(
     willEnchant: enchantNote,
     str: String(phys.str),
     strMod: signed(mod(phys.str)),
-    strSub: state.fused ? 'эйдолон · ваша 7' : 'своя · в слиянии 18',
+    strSub: state.fused ? `эйдолон · ваша ${own.str}` : `своя · в слиянии ${levelProfile.eidolonAbilities.str}`,
     dex: String(phys.dex),
     dexMod: signed(mod(phys.dex)),
-    dexSub: state.fused ? 'эйдолон · ваша 7' : 'своя · в слиянии 17',
+    dexSub: state.fused ? `эйдолон · ваша ${own.dex}` : `своя · в слиянии ${levelProfile.eidolonAbilities.dex}`,
     con: String(phys.con),
     conMod: signed(mod(phys.con)),
-    conSub: state.fused ? 'эйдолон · ваше 12' : 'своё · в слиянии 13',
+    conSub: state.fused ? `эйдолон · ваше ${own.con}` : `своё · в слиянии ${levelProfile.eidolonAbilities.con}`,
     int: String(own.int),
     intMod: signed(mod(own.int)),
     intSub: 'своя',
@@ -588,12 +596,13 @@ export function buildBindings(
     attackTitle: profile.attackTitle,
     attackSummary: profile.summary,
     attackAverage: formatDecimal(profile.average),
-    jumpRemaining: `Осталось: ${JUMP_MAX - state.makerJumpUsed} из ${JUMP_MAX}`,
-    summonRemaining: `Осталось: ${SUMMON_MAX - state.summonUsed} из ${SUMMON_MAX}`
+    jumpRemaining: `Осталось: ${levelProfile.jumpMax - state.makerJumpUsed} из ${levelProfile.jumpMax}`,
+    summonRemaining: `Осталось: ${levelProfile.summonMax - state.summonUsed} из ${levelProfile.summonMax}`
   };
 }
 
 export function buildControls(state: CharacterState, activeEffects: string[]): SheetControls {
+  const profile = getLevelProfile(state.level);
   const activeCount = activeEffects.length;
   const unconscious = state.ownHp <= 0;
   const isDead = state.eidolonDead;
@@ -606,22 +615,26 @@ export function buildControls(state: CharacterState, activeEffects: string[]): S
   const buffs = {} as Record<BuffKey, BuffControl>;
   for (const key of BUFF_KEYS) {
     const active = Boolean(state.buffs[key]);
+    const available = profile.availableBuffs.includes(key);
     const isFusionOnly = key === 'powerAttack' && !state.fused;
     buffs[key] = {
-      disabled: isFusionOnly,
+      disabled: !available || isFusionOnly,
       pressed: active,
-      mark: isFusionOnly ? 'только в слиянии' : active ? 'включено' : 'выкл'
+      mark: !available ? 'недоступно' : isFusionOnly ? 'только в слиянии' : active ? 'включено' : 'выкл'
     };
   }
 
   const cast = {} as Record<SlotLevel, LevelControl>;
   for (const level of [1, 2, 3] as SlotLevel[]) {
-    const exhausted = state.slots[level] >= SLOT_MAX[level];
+    const max = profile.slotMax[level];
+    const exhausted = max <= 0 || state.slots[level] >= max;
     cast[level] = {
       disabled: exhausted,
-      title: exhausted
-        ? `Ячейки ${level}-го круга закончились.`
-        : 'Потратить одну ячейку этого круга.'
+      title: max <= 0
+        ? `На ${profile.level} уровне заклинания ${level}-го круга ещё недоступны.`
+        : exhausted
+          ? `Ячейки ${level}-го круга закончились.`
+          : 'Потратить одну ячейку этого круга.'
     };
   }
 
@@ -639,47 +652,50 @@ export function buildControls(state: CharacterState, activeEffects: string[]): S
     chipEffectsTitle: activeCount
       ? `Активные эффекты: ${activeEffects.join(', ')}.`
       : 'Активных эффектов нет.',
-    chipHpTitle: `Свои ПЗ: ${state.ownHp} из ${OWN_HP_MAX}. Временные ПЗ эйдолона: ${state.eidolonHp} из ${EIDOLON_HP_MAX}.`,
+    chipHpTitle: `Свои ПЗ: ${state.ownHp} из ${profile.ownHpMax}. Временные ПЗ эйдолона: ${state.eidolonHp} из ${profile.eidolonHpMax}.`,
     buffs,
     surgeMinusDisabled: !state.fused || state.surgeArms <= 0,
-    surgePlusDisabled: !state.fused || state.surgeArms >= TECH_MAX,
+    surgePlusDisabled: !state.fused || profile.techMax <= 0 || state.surgeArms >= profile.techMax,
     autoLinkChecked: state.autoLink,
     healEidolonDisabled: state.eidolonDead,
     healEidolonTitle: state.eidolonDead
       ? 'Эйдолон погиб; обычное восстановление не поможет. Он вернётся на следующий день.'
       : 'Добавить указанное количество временных ПЗ эйдолона.',
-    jumpUseDisabled: !state.fused || unconscious || state.makerJumpUsed >= JUMP_MAX,
-    jumpUseTitle: !state.fused
+    jumpUseDisabled: !state.fused || unconscious || state.makerJumpUsed >= profile.jumpMax,
+    jumpUseTitle: profile.jumpMax <= 0
+      ? '«Творец прыжков» появляется на 6 уровне.'
+      : !state.fused
       ? 'Доступно только в слиянии.'
       : unconscious
         ? 'Вы без сознания.'
-        : state.makerJumpUsed >= JUMP_MAX
+        : state.makerJumpUsed >= profile.jumpMax
           ? 'Сегодня способность уже использована.'
           : 'Применить «Дверь в пространстве» на себя и эйдолона.',
     jumpUndoDisabled: state.makerJumpUsed <= 0,
-    summonUseDisabled: state.fused || unconscious || state.summonUsed >= SUMMON_MAX,
+    summonUseDisabled: state.fused || unconscious || state.summonUsed >= profile.summonMax,
     summonUseTitle: state.fused
       ? 'Пока эйдолон призван, «Призыв чудовища» недоступен.'
       : unconscious
         ? 'Вы без сознания.'
-        : state.summonUsed >= SUMMON_MAX
+        : state.summonUsed >= profile.summonMax
           ? 'Все применения на сегодня израсходованы.'
-          : 'Применить «Призыв чудовища IV».',
+          : `Применить «Призыв чудовища ${profile.summonTier === 1 ? 'I' : profile.summonTier === 2 ? 'II' : profile.summonTier === 3 ? 'III' : 'IV'}».`,
     summonUndoDisabled: state.summonUsed <= 0,
     cast
   };
 }
 
 export function buildHpView(state: CharacterState): HpView {
-  const ownPercent = Math.max(0, Math.min(100, (state.ownHp / OWN_HP_MAX) * 100));
-  const tempPercent = Math.max(0, Math.min(100, (state.eidolonHp / EIDOLON_HP_MAX) * 100));
+  const profile = getLevelProfile(state.level);
+  const ownPercent = Math.max(0, Math.min(100, (state.ownHp / profile.ownHpMax) * 100));
+  const tempPercent = Math.max(0, Math.min(100, (state.eidolonHp / profile.eidolonHpMax) * 100));
   const messages: string[] = [];
   if (state.ownHp <= 0) {
     messages.push('Вы на 0 ПЗ — при смерти. Пока вы без сознания, эйдолон не может быть призван.');
   }
   if (state.eidolonDead) {
     messages.push(
-      'Эйдолон погиб. На следующий день он вернётся с 19 ПЗ; до этого слияние недоступно.'
+      `Эйдолон погиб. На следующий день он вернётся с ${profile.eidolonReturnHp} ПЗ; до этого слияние недоступно.`
     );
   }
   return {
