@@ -4,16 +4,12 @@ import {
   carryingCapacity,
   classifyLoad,
   equipmentByGroup,
+  equipmentForLevel,
   equipmentItemWeight
 } from '../domain/equipment';
 import type { CarryingCapacity, EquipmentItem, LoadLevel } from '../domain/equipment';
 import { getLevelProfile } from '../domain/levels';
 import { useCharacterStore } from '../state/characterStore';
-
-const WEIGHTS = calculateEquipmentWeights();
-const QUICK_ITEMS = equipmentByGroup('quick');
-const BACKPACK_ITEMS = equipmentByGroup('backpack');
-const WORN_ITEMS = equipmentByGroup('worn');
 
 interface CapacityForm {
   id: 'fused' | 'own';
@@ -36,7 +32,7 @@ function ItemWeightTable({ items, caption }: { items: EquipmentItem[]; caption: 
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} data-item={item.id}>
               <td>
                 <strong>{item.name}</strong>
                 {item.note ? <small className="equipment-item-note">{item.note}</small> : null}
@@ -67,7 +63,7 @@ function WornTable({ items }: { items: EquipmentItem[] }) {
         </thead>
         <tbody>
           {items.map((item) => (
-            <tr key={item.id}>
+            <tr key={item.id} data-item={item.id}>
               <td className="equipment-slot">{item.slot ?? '—'}</td>
               <td>
                 <strong>{item.name}</strong>
@@ -88,6 +84,16 @@ export function EquipmentView() {
   const fused = useCharacterStore((store) => store.state.fused);
   const level = useCharacterStore((store) => store.state.level);
   const profile = getLevelProfile(level);
+  const items = equipmentForLevel(level);
+  const weights = calculateEquipmentWeights(items);
+  const quickItems = equipmentByGroup('quick', items);
+  const backpackItems = equipmentByGroup('backpack', items);
+  const wornItems = equipmentByGroup('worn', items);
+  const falchionTotal = profile.armsPairs + profile.techMax;
+  const falchionNote =
+    profile.techMax > 0
+      ? `Фальшионов: ${falchionTotal} — ${profile.armsPairs} рабочих под обычные пары рук и ${profile.techMax} запасных под временные.`
+      : `Фальшионов: ${falchionTotal} — по одному на пару рук от обычных эволюций; временные пары рук пока недоступны.`;
   const capacityForms: CapacityForm[] = [
     {
       id: 'fused',
@@ -103,7 +109,7 @@ export function EquipmentView() {
     }
   ];
   const currentForm = fused ? capacityForms[0] : capacityForms[1];
-  const currentLoad: LoadLevel = classifyLoad(WEIGHTS.total, currentForm.capacity);
+  const currentLoad: LoadLevel = classifyLoad(weights.total, currentForm.capacity);
 
   return (
     <>
@@ -119,25 +125,26 @@ export function EquipmentView() {
           <div className="magic-stats equipment-stats">
             <div className="magic-stat equipment-total">
               <span>Общий вес</span>
-              <strong>{WEIGHTS.total} фнт</strong>
+              <strong>{weights.total} фнт</strong>
             </div>
             <div className="magic-stat">
               <span>Надето</span>
-              <strong>{WEIGHTS.worn} фнт</strong>
+              <strong>{weights.worn} фнт</strong>
             </div>
             <div className="magic-stat">
               <span>Быстрый доступ</span>
-              <strong>{WEIGHTS.quick} фнт</strong>
+              <strong>{weights.quick} фнт</strong>
             </div>
             <div className="magic-stat">
               <span>Рюкзак</span>
-              <strong>{WEIGHTS.backpack} фнт</strong>
+              <strong>{weights.backpack} фнт</strong>
             </div>
           </div>
           <p className="equipment-load-now">
             Сейчас: <strong>{fused ? 'слияние' : 'обычная форма'}</strong>, Сила {currentForm.strength}.
             <span className={`load-badge is-${currentLoad}`}>{LOAD_LABELS[currentLoad]}</span>
           </p>
+          <p className="note">{falchionNote}</p>
         </section>
       </div>
 
@@ -148,9 +155,9 @@ export function EquipmentView() {
               <span className="eyebrow">Под рукой</span>
               <h2 id="quickAccessTitle">Быстрый доступ</h2>
             </div>
-            <small>{WEIGHTS.quick} фнт</small>
+            <small>{weights.quick} фнт</small>
           </div>
-          <ItemWeightTable items={QUICK_ITEMS} caption="Предметы быстрого доступа" />
+          <ItemWeightTable items={quickItems} caption="Предметы быстрого доступа" />
         </section>
 
         <section className="card equipment-group-card" aria-labelledby="backpackTitle">
@@ -159,9 +166,9 @@ export function EquipmentView() {
               <span className="eyebrow">За спиной</span>
               <h2 id="backpackTitle">Рюкзак</h2>
             </div>
-            <small>{WEIGHTS.backpack} фнт</small>
+            <small>{weights.backpack} фнт</small>
           </div>
-          <ItemWeightTable items={BACKPACK_ITEMS} caption="Содержимое рюкзака" />
+          <ItemWeightTable items={backpackItems} caption="Содержимое рюкзака" />
           <p className="note">Содержимое рюкзака будет пополняться из общей таблицы снаряжения.</p>
         </section>
       </div>
@@ -173,9 +180,9 @@ export function EquipmentView() {
               <span className="eyebrow">Надето</span>
               <h2 id="wornTitle">Одежда и плащ</h2>
             </div>
-            <small>{WEIGHTS.worn} фнт</small>
+            <small>{weights.worn} фнт</small>
           </div>
-          <WornTable items={WORN_ITEMS} />
+          <WornTable items={wornItems} />
           <p className="note">Вес надетых вещей входит в общий вес снаряжения.</p>
         </section>
 
@@ -185,11 +192,11 @@ export function EquipmentView() {
               <span className="eyebrow">Сила</span>
               <h2 id="capacityTitle">Грузоподъёмность</h2>
             </div>
-            <small>Общий вес снаряжения: {WEIGHTS.total} фнт.</small>
+            <small>Общий вес снаряжения: {weights.total} фнт.</small>
           </div>
           <div className="capacity-grid">
             {capacityForms.map((form) => {
-              const load = classifyLoad(WEIGHTS.total, form.capacity);
+              const load = classifyLoad(weights.total, form.capacity);
               const isCurrent = form.id === (fused ? 'fused' : 'own');
               return (
                 <article className={`info-card capacity-card${isCurrent ? ' is-current' : ''}`} key={form.id}>

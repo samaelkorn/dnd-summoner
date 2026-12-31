@@ -9,7 +9,7 @@ export const SPELL_PATHS: Record<string, string> = {
   'Сообщение': '/spell/message',
   'Магический доспех': '/spell/mageArmor',
   'Щит': '/spell/shield',
-  'Принудить к враждебности': '/spell/compelHostility',
+  'Защита от зла': '/spell/protectionFromEvil',
   'Омолодить эйдолон, низшее': '/spell/rejuvenateEidolonLesser',
   'Масло': '/spell/grease',
   'Дубовая кожа': '/spell/barkskin',

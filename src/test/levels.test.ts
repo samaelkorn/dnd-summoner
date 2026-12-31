@@ -141,10 +141,10 @@ describe('Профили уровней 1–8', () => {
     expect(isSpellKnownAtLevel('Магический доспех', 1)).toBe(true);
     expect(isSpellKnownAtLevel('Омолодить эйдолон, низшее', 1)).toBe(true);
     expect(isSpellKnownAtLevel('Щит', 1)).toBe(false);
-    expect(isSpellKnownAtLevel('Принудить к враждебности', 1)).toBe(false);
+    expect(isSpellKnownAtLevel('Защита от зла', 1)).toBe(false);
     expect(isSpellKnownAtLevel('Щит', 2)).toBe(true);
-    expect(isSpellKnownAtLevel('Принудить к враждебности', 2)).toBe(false);
-    expect(isSpellKnownAtLevel('Принудить к враждебности', 3)).toBe(true);
+    expect(isSpellKnownAtLevel('Защита от зла', 2)).toBe(false);
+    expect(isSpellKnownAtLevel('Защита от зла', 3)).toBe(true);
     expect(isSpellKnownAtLevel('Масло', 6)).toBe(false);
     expect(isSpellKnownAtLevel('Масло', 7)).toBe(true);
     expect(isSpellKnownAtLevel('Восстановление эйдолона, низшее', 5)).toBe(false);
@@ -162,6 +162,8 @@ describe('Профили уровней 1–8', () => {
     ]);
     expect(SPELL_NAMES[2]).not.toContain('Блестки');
     expect(SPELL_NAMES[3]).toEqual(['Эволюционный всплеск', 'Марево', 'Каменная кожа']);
+    expect(SPELL_NAMES[1]).toContain('Защита от зла');
+    expect(SPELL_NAMES[1]).not.toContain('Принудить к враждебности');
   });
 
   it('совпадает с таблицами призывателя по известным заклинаниям и ячейкам', () => {

@@ -136,13 +136,13 @@ export function SpellsView() {
                 <CastButton level={1} spell="Щит" />
               </div>
             </article>
-            <article className="spell-card" hidden={!known("Принудить к враждебности")}>
-              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Принудить к враждебности'])}>Принудить к враждебности</ExternalLink></h3><span className="spell-tag">1 круг</span></div>
-              <p className="spell-meta"><span>1 стандартное</span><span>на себя</span><span>{level} раундов</span><span>СЛ {10 + 1 + chaMod}</span></p>
-              <p className="spell-desc">Когда существо, которое вы видите и которое вам угрожает, атакует союзника, вы можете <strong>немедленным действием</strong> заставить его атаковать вас вместо этого. Нужно преодолеть сопротивление магии; цель проходит испытание Воли, чтобы игнорировать принуждение.</p>
+            <article className="spell-card" hidden={!known("Защита от зла")}>
+              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Защита от зла'])}>Защита от зла</ExternalLink></h3><span className="spell-tag">1 круг</span></div>
+              <p className="spell-meta"><span>1 стандартное</span><span>касание</span><span>{level} мин.</span></p>
+              <p className="spell-desc">Цель получает <strong>+2 deflection к КБ</strong> и <strong>+2 resistance к испытаниям</strong> против атак злых существ. Барьер также защищает от подчинения разуму и телесного контакта с призванными существами. Длительность — {level} минут.</p>
               <div className="spell-foot">
-                <span className="spell-note">Занимает немедленное действие.</span>
-                <CastButton level={1} spell="Принудить к враждебности" />
+                <span className="spell-note">Бонусы условные — только против злых существ; в КБ автоматически не включены.</span>
+                <CastButton level={1} spell="Защита от зла" />
               </div>
             </article>
             <article className="spell-card" hidden={!known("Омолодить эйдолон, низшее")}>

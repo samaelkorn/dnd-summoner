@@ -27,6 +27,7 @@ describe('Справочник и навигация', () => {
     expect(SPELL_PATHS['Призыв чудовища IV']).toBe('/spell/summonMonsterIV');
     expect(SPELL_PATHS['Марево']).toBe('/spell/displacement');
     expect(SPELL_PATHS['Восстановление эйдолона, низшее']).toBe('/spell/restoreEidolonLesser');
+    expect(SPELL_PATHS['Защита от зла']).toBe('/spell/protectionFromEvil');
     expect(Object.keys(FEAT_PATHS)).toHaveLength(5);
     expect(FEAT_PATHS['Многорукий боец']).toBe('/feat/multiweaponFighting');
     expect(SOURCE_PATHS.synthesist).toBe('/class/archetype/summoner/synthesist');

@@ -5,6 +5,9 @@
  * adapter can replace this list with normalized rows of the same shape,
  * while weights and carrying capacity remain pure functions below.
  */
+import { getLevelProfile } from './levels';
+import type { CharacterLevel } from './types';
+
 export type EquipmentGroup = 'worn' | 'quick' | 'backpack';
 
 export interface EquipmentItem {
@@ -30,9 +33,9 @@ export const EQUIPMENT_ITEMS: readonly EquipmentItem[] = [
     id: 'spare-falchion',
     name: 'Фальшион (запасной)',
     group: 'quick',
-    quantity: 1,
+    quantity: 2,
     weightEach: 8,
-    note: 'Для дополнительной пары рук от «Эволюционного всплеска».'
+    note: 'Для временных пар рук от «Эволюционного всплеска».'
   },
   {
     id: 'component-pouch',
@@ -79,8 +82,36 @@ export function equipmentItemWeight(item: EquipmentItem): number {
   return item.quantity * item.weightEach;
 }
 
-export function equipmentByGroup(group: EquipmentGroup): EquipmentItem[] {
-  return EQUIPMENT_ITEMS.filter((item) => item.group === group);
+/**
+ * Inventory for the selected level. The spreadsheet adapter can replace this
+ * overlay later without changing the weight and carrying-capacity functions.
+ */
+export function equipmentForLevel(level: CharacterLevel): EquipmentItem[] {
+  const profile = getLevelProfile(level);
+  return EQUIPMENT_ITEMS.map((item) => {
+    if (item.id === 'falchion') {
+      return {
+        ...item,
+        quantity: profile.armsPairs,
+        note: `Двуручный, 2д4, крит 18–20 / ×2. Рабочих фальшионов — ${profile.armsPairs}, по одному на пару рук от обычных эволюций.`
+      };
+    }
+    if (item.id === 'spare-falchion') {
+      return {
+        ...item,
+        quantity: profile.techMax,
+        note: `Для временных пар рук от «Эволюционного всплеска»; максимум — ${profile.techMax}.`
+      };
+    }
+    return item;
+  }).filter((item) => item.quantity > 0);
+}
+
+export function equipmentByGroup(
+  group: EquipmentGroup,
+  items: readonly EquipmentItem[] = EQUIPMENT_ITEMS
+): EquipmentItem[] {
+  return items.filter((item) => item.group === group);
 }
 
 export function calculateEquipmentWeights(

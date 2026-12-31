@@ -4,8 +4,10 @@ import {
   calculateEquipmentWeights,
   carryingCapacity,
   classifyLoad,
-  equipmentByGroup
+  equipmentByGroup,
+  equipmentForLevel
 } from '../domain/equipment';
+import { CHARACTER_LEVELS, getLevelProfile } from '../domain/levels';
 
 describe('Снаряжение', () => {
   it('разделяет вещи на надетое, быстрый доступ и рюкзак', () => {
@@ -22,9 +24,58 @@ describe('Снаряжение', () => {
   it('считает вес по группам и общий вес', () => {
     expect(calculateEquipmentWeights()).toEqual({
       worn: 6,
+      quick: 50,
+      backpack: 2,
+      total: 58
+    });
+  });
+
+  it('подбирает фальшионы по обычным и временным парам рук', () => {
+    for (const level of CHARACTER_LEVELS) {
+      const profile = getLevelProfile(level);
+      const items = equipmentForLevel(level);
+      const working = items.find((item) => item.id === 'falchion')?.quantity ?? 0;
+      const spare = items.find((item) => item.id === 'spare-falchion')?.quantity ?? 0;
+
+      expect(working).toBe(profile.armsPairs);
+      expect(spare).toBe(profile.techMax);
+      expect(working + spare).toBe(profile.armsPairs + profile.techMax);
+      if (profile.techMax === 0) {
+        expect(items.some((item) => item.id === 'spare-falchion')).toBe(false);
+      }
+    }
+  });
+
+  it('пересчитывает вес фальшионов по уровню', () => {
+    expect(calculateEquipmentWeights(equipmentForLevel(1))).toEqual({
+      worn: 6,
+      quick: 10,
+      backpack: 2,
+      total: 18
+    });
+    expect(calculateEquipmentWeights(equipmentForLevel(4))).toEqual({
+      worn: 6,
+      quick: 26,
+      backpack: 2,
+      total: 34
+    });
+    expect(calculateEquipmentWeights(equipmentForLevel(5))).toEqual({
+      worn: 6,
       quick: 42,
       backpack: 2,
       total: 50
+    });
+    expect(calculateEquipmentWeights(equipmentForLevel(7))).toEqual({
+      worn: 6,
+      quick: 50,
+      backpack: 2,
+      total: 58
+    });
+    expect(calculateEquipmentWeights(equipmentForLevel(8))).toEqual({
+      worn: 6,
+      quick: 50,
+      backpack: 2,
+      total: 58
     });
   });
 
