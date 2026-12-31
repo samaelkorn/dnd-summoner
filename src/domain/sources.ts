@@ -15,7 +15,7 @@ export const SPELL_PATHS: Record<string, string> = {
   'Дубовая кожа': '/spell/barkskin',
   'Ускорение': '/spell/haste',
   'Эволюционный всплеск, меньший': '/spell/evolutionSurgeLesser',
-  'Блестки': '/spell/glitterdust',
+  'Восстановление эйдолона, низшее': '/spell/restoreEidolonLesser',
   'Эволюционный всплеск': '/spell/evolutionSurge',
   'Каменная кожа': '/spell/stoneskin',
   'Марево': '/spell/displacement',

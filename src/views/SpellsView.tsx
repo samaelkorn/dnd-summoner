@@ -198,13 +198,13 @@ export function SpellsView() {
                 <CastButton level={2} spell="Эволюционный всплеск, меньший" />
               </div>
             </article>
-            <article className="spell-card" hidden={!known("Блестки")}>
-              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Блестки'])}>Блестки</ExternalLink></h3><span className="spell-tag">2 круг</span></div>
-              <p className="spell-meta"><span>1 стандартное</span><span>средняя (170 фт.)</span><span>{level} раундов</span><span>СЛ {10 + 2 + chaMod}</span></p>
-              <p className="spell-desc">Область радиусом 10 футов: существа ослеплены (испытание Воли только против ослепления; повтор в конце каждого своего хода). Невидимые существа становятся видимыми контурами. Все в пыли получают −40 к Скрытности. Сопротивление магии не помогает.</p>
+            <article className="spell-card" hidden={!known("Восстановление эйдолона, низшее")}>
+              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Восстановление эйдолона, низшее'])}>Восстановление эйдолона, низшее</ExternalLink></h3><span className="spell-tag">2 круг</span></div>
+              <p className="spell-meta"><span>3 раунда</span><span>касание</span><span>мгновенно</span></p>
+              <p className="spell-desc">Снимает магические эффекты, снижающие одну характеристику эйдолона, и восстанавливает <strong>1к4 пункта временного урона</strong> в одной его характеристике. Также снимает усталость и улучшает состояние «истощён» до «утомлён». <strong>Не восстанавливает постоянное истощение</strong> (drain).</p>
               <div className="spell-foot">
-                <span className="spell-note">Ослепляет и союзников в области.</span>
-                <CastButton level={2} spell="Блестки" />
+                <span className="spell-note">Цель — эйдолон. Материальных компонентов нет.</span>
+                <CastButton level={2} spell="Восстановление эйдолона, низшее" />
               </div>
             </article>
           </div>
@@ -224,15 +224,6 @@ export function SpellsView() {
                 <CastButton level={3} spell="Эволюционный всплеск" />
               </div>
             </article>
-            <article className="spell-card" hidden={!known("Каменная кожа")}>
-              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Каменная кожа'])}>Каменная кожа</ExternalLink></h3><span className="spell-tag">3 круг</span></div>
-              <p className="spell-meta"><span>1 стандартное</span><span>касание</span><span>{level * 10} мин.</span></p>
-              <p className="spell-desc">Цель получает <strong>сопротивление урону 10/адамантин</strong>. Материальный компонент — алмазная пыль на 250 зм; расходуется при каждом применении.</p>
-              <div className="spell-foot">
-                <span className="spell-note">Эффект включается в разделе «Бой».</span>
-                <CastButton level={3} spell="Каменная кожа" />
-              </div>
-            </article>
             <article className="spell-card" hidden={!known("Марево")}>
               <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Марево'])}>Марево</ExternalLink></h3><span className="spell-tag">3 круг</span></div>
               <p className="spell-meta"><span>1 стандартное</span><span>касание</span><span>{level} раундов</span></p>
@@ -240,6 +231,15 @@ export function SpellsView() {
               <div className="spell-foot">
                 <span className="spell-note">Длительность — 1 раунд за уровень. Компоненты: В, М (кожаная петелька).</span>
                 <CastButton level={3} spell="Марево" />
+              </div>
+            </article>
+            <article className="spell-card" hidden={!known("Каменная кожа")}>
+              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Каменная кожа'])}>Каменная кожа</ExternalLink></h3><span className="spell-tag">3 круг</span></div>
+              <p className="spell-meta"><span>1 стандартное</span><span>касание</span><span>{level * 10} мин.</span></p>
+              <p className="spell-desc">Цель получает <strong>сопротивление урону 10/адамантин</strong>. Материальный компонент — алмазная пыль на 250 зм; расходуется при каждом применении.</p>
+              <div className="spell-foot">
+                <span className="spell-note">Эффект включается в разделе «Бой».</span>
+                <CastButton level={3} spell="Каменная кожа" />
               </div>
             </article>
           </div>

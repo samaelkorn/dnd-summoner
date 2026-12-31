@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import {
   CHARACTER_LEVELS,
   LEVEL_PROFILES,
+  SPELL_NAMES,
   getLevelProfile,
   isSpellKnownAtLevel,
   knownSpellsAtLevel,
@@ -146,8 +147,21 @@ describe('Профили уровней 1–8', () => {
     expect(isSpellKnownAtLevel('Принудить к враждебности', 3)).toBe(true);
     expect(isSpellKnownAtLevel('Масло', 6)).toBe(false);
     expect(isSpellKnownAtLevel('Масло', 7)).toBe(true);
-    expect(isSpellKnownAtLevel('Марево', 7)).toBe(false);
-    expect(isSpellKnownAtLevel('Марево', 8)).toBe(true);
+    expect(isSpellKnownAtLevel('Восстановление эйдолона, низшее', 5)).toBe(false);
+    expect(isSpellKnownAtLevel('Восстановление эйдолона, низшее', 6)).toBe(true);
+    expect(isSpellKnownAtLevel('Марево', 6)).toBe(false);
+    expect(isSpellKnownAtLevel('Марево', 7)).toBe(true);
+    expect(isSpellKnownAtLevel('Каменная кожа', 7)).toBe(false);
+    expect(isSpellKnownAtLevel('Каменная кожа', 8)).toBe(true);
+
+    expect(SPELL_NAMES[2]).toEqual([
+      'Дубовая кожа',
+      'Ускорение',
+      'Эволюционный всплеск, меньший',
+      'Восстановление эйдолона, низшее'
+    ]);
+    expect(SPELL_NAMES[2]).not.toContain('Блестки');
+    expect(SPELL_NAMES[3]).toEqual(['Эволюционный всплеск', 'Марево', 'Каменная кожа']);
   });
 
   it('совпадает с таблицами призывателя по известным заклинаниям и ячейкам', () => {
