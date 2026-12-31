@@ -53,7 +53,7 @@ describe('Профили уровней 1–8', () => {
     expect(profile.eidolonAbilities).toEqual({ str: 18, dex: 17, con: 13 });
     expect([profile.ownHpMax, profile.eidolonHpMax, profile.eidolonReturnHp]).toEqual([42, 39, 19]);
     expect([profile.babOwn, profile.babFused]).toEqual([5, 6]);
-    expect(profile.slotMax).toEqual({ 1: 6, 2: 5, 3: 2 });
+    expect(profile.slotMax).toEqual({ 1: 6, 2: 4, 3: 2 });
     expect([profile.summonTier, profile.summonMax]).toEqual([4, 8]);
     expect([profile.jumpMax, profile.jumpRangeFeet, profile.techMax]).toEqual([1, 680, 2]);
     expect([profile.evolutionPool, profile.evolutionSpent, profile.skillPoints]).toEqual([11, 11, 14]);
@@ -113,13 +113,13 @@ describe('Профили уровней 1–8', () => {
 
     const level4 = getLevelProfile(4);
     expect(level4.shieldMeld).toBe(2);
-    expect(level4.slotMax).toEqual({ 1: 5, 2: 3, 3: 0 });
+    expect(level4.slotMax).toEqual({ 1: 5, 2: 2, 3: 0 });
     expect(level4.armsPairs).toBe(3);
 
     const level6 = getLevelProfile(6);
     expect(level6.devotion).toBe(true);
     expect([level6.jumpMax, level6.jumpRangeFeet]).toEqual([1, 640]);
-    expect(level6.slotMax).toEqual({ 1: 6, 2: 5, 3: 0 });
+    expect(level6.slotMax).toEqual({ 1: 6, 2: 4, 3: 0 });
 
     const level8 = getLevelProfile(8);
     expect([level8.ownHpMax, level8.eidolonHpMax]).toEqual([47, 51]);
@@ -135,7 +135,7 @@ describe('Профили уровней 1–8', () => {
     expect(knownSpellsAtLevel(1)).toEqual({ cantrips: 4, 1: 2, 2: 0, 3: 0 });
     expect(knownSpellsAtLevel(4)).toEqual({ cantrips: 6, 1: 4, 2: 2, 3: 0 });
     expect(knownSpellsAtLevel(7)).toEqual({ cantrips: 6, 1: 5, 2: 4, 3: 2 });
-    expect(knownSpellsAtLevel(8)).toEqual({ cantrips: 6, 1: 5, 2: 4, 3: 2 });
+    expect(knownSpellsAtLevel(8)).toEqual({ cantrips: 6, 1: 5, 2: 4, 3: 3 });
 
     expect(isSpellKnownAtLevel('Магический доспех', 1)).toBe(true);
     expect(isSpellKnownAtLevel('Омолодить эйдолон, низшее', 1)).toBe(true);
@@ -146,6 +146,40 @@ describe('Профили уровней 1–8', () => {
     expect(isSpellKnownAtLevel('Принудить к враждебности', 3)).toBe(true);
     expect(isSpellKnownAtLevel('Масло', 6)).toBe(false);
     expect(isSpellKnownAtLevel('Масло', 7)).toBe(true);
+    expect(isSpellKnownAtLevel('Марево', 7)).toBe(false);
+    expect(isSpellKnownAtLevel('Марево', 8)).toBe(true);
+  });
+
+  it('совпадает с таблицами призывателя по известным заклинаниям и ячейкам', () => {
+    const knownTable = {
+      1: { cantrips: 4, 1: 2, 2: 0, 3: 0 },
+      2: { cantrips: 5, 1: 3, 2: 0, 3: 0 },
+      3: { cantrips: 6, 1: 4, 2: 0, 3: 0 },
+      4: { cantrips: 6, 1: 4, 2: 2, 3: 0 },
+      5: { cantrips: 6, 1: 4, 2: 3, 3: 0 },
+      6: { cantrips: 6, 1: 4, 2: 4, 3: 0 },
+      7: { cantrips: 6, 1: 5, 2: 4, 3: 2 },
+      8: { cantrips: 6, 1: 5, 2: 4, 3: 3 }
+    };
+    const slotsTable = {
+      1: { 1: 3, 2: 0, 3: 0 },
+      2: { 1: 4, 2: 0, 3: 0 },
+      3: { 1: 5, 2: 0, 3: 0 },
+      4: { 1: 5, 2: 2, 3: 0 },
+      5: { 1: 6, 2: 3, 3: 0 },
+      6: { 1: 6, 2: 4, 3: 0 },
+      7: { 1: 6, 2: 4, 3: 2 },
+      8: { 1: 6, 2: 6, 3: 3 }
+    };
+
+    for (const level of CHARACTER_LEVELS) {
+      expect(knownSpellsAtLevel(level)).toEqual(knownTable[level]);
+      expect(getLevelProfile(level).slotMax).toEqual(slotsTable[level]);
+    }
+
+    expect(getLevelProfile(4).spellBonus).toEqual({ 1: 2, 2: 1, 3: 0 });
+    expect(getLevelProfile(7).spellBonus).toEqual({ 1: 2, 2: 1, 3: 1 });
+    expect(getLevelProfile(8).spellBonus).toEqual({ 1: 2, 2: 2, 3: 1 });
   });
 });
 

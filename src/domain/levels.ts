@@ -80,7 +80,8 @@ const SPELL_KNOWN_LEVEL: Record<string, number> = {
   'Эволюционный всплеск, меньший': 5,
   'Блестки': 6,
   'Эволюционный всплеск': 7,
-  'Каменная кожа': 7
+  'Каменная кожа': 7,
+  'Марево': 8
 };
 
 export function isSpellKnownAtLevel(name: string, level: CharacterLevel): boolean {
@@ -109,7 +110,7 @@ export const SPELL_NAMES: Record<SlotLevel, string[]> = {
     'Масло'
   ],
   2: ['Дубовая кожа', 'Ускорение', 'Эволюционный всплеск, меньший', 'Блестки'],
-  3: ['Эволюционный всплеск', 'Каменная кожа']
+  3: ['Эволюционный всплеск', 'Каменная кожа', 'Марево']
 };
 
 export function knownSpellsAtLevel(level: CharacterLevel): { cantrips: number; 1: number; 2: number; 3: number } {
@@ -138,16 +139,6 @@ const EIDOLON_HD: Record<CharacterLevel, number> = { 1: 1, 2: 2, 3: 3, 4: 3, 5: 
 const ARMS_PAIRS: Record<CharacterLevel, number> = { 1: 1, 2: 1, 3: 2, 4: 3, 5: 3, 6: 3, 7: 4, 8: 4 };
 const EVOLUTION_BASE_POOL: Record<CharacterLevel, number> = { 1: 3, 2: 4, 3: 5, 4: 7, 5: 8, 6: 9, 7: 10, 8: 11 };
 const EVOLUTION_SPENT: Record<CharacterLevel, number> = { 1: 3, 2: 3, 3: 5, 4: 8, 5: 9, 6: 9, 7: 11, 8: 13 };
-const BONUS_BY_LEVEL: Record<CharacterLevel, Record<SlotLevel, number>> = {
-  1: { 1: 2, 2: 0, 3: 0 },
-  2: { 1: 2, 2: 0, 3: 0 },
-  3: { 1: 2, 2: 0, 3: 0 },
-  4: { 1: 2, 2: 2, 3: 0 },
-  5: { 1: 2, 2: 2, 3: 0 },
-  6: { 1: 2, 2: 2, 3: 0 },
-  7: { 1: 2, 2: 2, 3: 1 },
-  8: { 1: 2, 2: 2, 3: 1 }
-};
 const BASE_PER_DAY: Record<CharacterLevel, Record<SlotLevel, number>> = {
   1: { 1: 1, 2: 0, 3: 0 },
   2: { 1: 2, 2: 0, 3: 0 },
@@ -173,11 +164,19 @@ function buildProfile(level: CharacterLevel): LevelProfile {
   const ownHpMax = Math.floor(8 + (level - 1) * 4.5 + level);
   const eidolonHd = EIDOLON_HD[level];
   const eidolonHpMax = Math.floor(eidolonHd * 5.5 + eidolonHd * Math.floor((eidolonAbilities.con - 10) / 2));
+  const chaMod = Math.floor((abilityBoost - 10) / 2);
   const slotMax = { 1: 0, 2: 0, 3: 0 } as Record<SlotLevel, number>;
+  const spellBonus = { 1: 0, 2: 0, 3: 0 } as Record<SlotLevel, number>;
   for (const spellLevel of [1, 2, 3] as SlotLevel[]) {
-    slotMax[spellLevel] = BASE_PER_DAY[level][spellLevel] > 0
-      ? BASE_PER_DAY[level][spellLevel] + BONUS_BY_LEVEL[level][spellLevel]
-      : 0;
+    const base = BASE_PER_DAY[level][spellLevel];
+    if (base > 0) {
+      // CRB, Table 1-3: one bonus spell per available spell level up to the
+      // ability modifier, plus one more for every full 4 points above it.
+      spellBonus[spellLevel] = chaMod >= spellLevel
+        ? 1 + Math.floor((chaMod - spellLevel) / 4)
+        : 0;
+      slotMax[spellLevel] = base + spellBonus[spellLevel];
+    }
   }
   const large = level >= 8;
   const summonTier = (level <= 2 ? 1 : level <= 4 ? 2 : level <= 6 ? 3 : 4) as 1 | 2 | 3 | 4;
@@ -216,7 +215,7 @@ function buildProfile(level: CharacterLevel): LevelProfile {
     },
     slotMax,
     spellBasePerDay: BASE_PER_DAY[level],
-    spellBonus: BONUS_BY_LEVEL[level],
+    spellBonus,
     summonMax: 3 + Math.floor((abilityBoost - 10) / 2),
     summonTier,
     jumpMax: level >= 6 ? 1 : 0,

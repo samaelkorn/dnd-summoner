@@ -233,6 +233,15 @@ export function SpellsView() {
                 <CastButton level={3} spell="Каменная кожа" />
               </div>
             </article>
+            <article className="spell-card" hidden={!known("Марево")}>
+              <div className="spell-head"><h3><ExternalLink href={familyUrl(SPELL_PATHS['Марево'])}>Марево</ExternalLink></h3><span className="spell-tag">3 круг</span></div>
+              <p className="spell-meta"><span>1 стандартное</span><span>касание</span><span>{level} раундов</span></p>
+              <p className="spell-desc">Цель выглядит смещённой примерно на <strong>2 фута</strong> от истинного местоположения и получает <strong>50% шанс промаха</strong>, как при полном сокрытии. В отличие от настоящего полного сокрытия, враги всё равно могут выбирать её целью. «Истинное зрение» отменяет эффект.</p>
+              <div className="spell-foot">
+                <span className="spell-note">Длительность — 1 раунд за уровень. Компоненты: В, М (кожаная петелька).</span>
+                <CastButton level={3} spell="Марево" />
+              </div>
+            </article>
           </div>
         </section>
         <SpellResources />

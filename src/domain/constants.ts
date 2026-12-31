@@ -15,7 +15,7 @@ export const EIDOLON_ARMOR = 6;
 export const EIDOLON_NATURAL = 6;
 export const SHIELD_MELD = 2;
 export const BARKSKIN_BONUS = 3;
-export const SLOT_MAX: Record<SlotLevel, number> = { 1: 6, 2: 5, 3: 2 };
+export const SLOT_MAX: Record<SlotLevel, number> = { 1: 6, 2: 4, 3: 2 };
 export const SUMMON_MAX = 8;
 export const JUMP_MAX = 1;
 export const TECH_MAX = 2;
@@ -119,7 +119,7 @@ export const SKILLS: Skill[] = [
 
 export const SLOT_META: Record<SlotLevel, string> = {
   1: '4 базовые + 2 от Харизмы',
-  2: '3 базовые + 2 от Харизмы',
+  2: '3 базовые + 1 от Харизмы',
   3: '1 базовая + 1 от Харизмы'
 };
 

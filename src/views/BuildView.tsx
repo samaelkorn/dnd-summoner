@@ -1,5 +1,5 @@
 import { plural, signed } from '../domain/dice';
-import { getLevelProfile, skillsForLevel } from '../domain/levels';
+import { getLevelProfile, knownSpellsAtLevel, skillsForLevel } from '../domain/levels';
 import { useCharacterStore } from '../state/characterStore';
 import { useUiStore } from '../state/uiStore';
 
@@ -32,6 +32,7 @@ export function BuildView() {
   const own = profile.ownAbilities;
   const eidolon = profile.eidolonAbilities;
   const skills = skillsForLevel(level);
+  const known = knownSpellsAtLevel(level);
   const ranks = (alias: string) => skills.find((skill) => skill.alias === alias)?.ranks ?? 0;
   const favoredEvo = Math.floor(level / 4);
   const baseEvo = profile.evolutionPool - favoredEvo;
@@ -243,9 +244,9 @@ export function BuildView() {
           <details className="fold">
             <summary>Заклинания: известные и ячейки</summary>
             <div className="fold-body">
-              <p>На {level} уровне призыватель знает: фокусов — {[4,5,6,6,6,6,6,6][level - 1]}; заклинаний 1 круга — {[2,3,4,4,4,4,5,5][level - 1]}; 2 круга — {[0,0,0,2,3,4,4,4][level - 1]}; 3 круга — {[0,0,0,0,0,0,2,2][level - 1]}.</p>
+              <p>На {level} уровне призыватель знает: фокусов — {known.cantrips}; заклинаний 1 круга — {known[1]}; 2 круга — {known[2]}; 3 круга — {known[3]}.</p>
               <p>Ячейки в день с учётом Харизмы: {[1,2,3].filter((n) => profile.slotMax[n as 1 | 2 | 3] > 0).map((n) => `${n}-й круг — ${profile.slotMax[n as 1 | 2 | 3]}`).join(', ') || '—'}.</p>
-              <p>Из заклинаний 3 круга в билде выбраны «Эволюционный всплеск» и «Каменная кожа» — они доступны с 7 уровня. На 8 уровне третье заклинание 3 круга пока не выбрано.</p>
+              <p>Заклинания 3 круга: «Эволюционный всплеск» и «Каменная кожа» доступны с 7 уровня, «Марево» — с 8 уровня.</p>
             </div>
           </details>
         </section>

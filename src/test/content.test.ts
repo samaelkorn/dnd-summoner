@@ -19,12 +19,13 @@ describe('Справочник и навигация', () => {
   });
 
   it('содержит пути к источникам для всех заклинаний и черт', () => {
-    expect(Object.keys(SPELL_PATHS)).toHaveLength(22);
+    expect(Object.keys(SPELL_PATHS)).toHaveLength(23);
     expect(Object.values(SPELL_PATHS).every((path) => path.startsWith('/spell/'))).toBe(true);
     expect(SPELL_PATHS['Призыв чудовища I']).toBe('/spell/summonMonsterI');
     expect(SPELL_PATHS['Призыв чудовища II']).toBe('/spell/summonMonsterII');
     expect(SPELL_PATHS['Призыв чудовища III']).toBe('/spell/summonMonsterIII');
     expect(SPELL_PATHS['Призыв чудовища IV']).toBe('/spell/summonMonsterIV');
+    expect(SPELL_PATHS['Марево']).toBe('/spell/displacement');
     expect(Object.keys(FEAT_PATHS)).toHaveLength(5);
     expect(FEAT_PATHS['Многорукий боец']).toBe('/feat/multiweaponFighting');
     expect(SOURCE_PATHS.synthesist).toBe('/class/archetype/summoner/synthesist');
