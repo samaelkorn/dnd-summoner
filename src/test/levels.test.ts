@@ -65,8 +65,7 @@ describe('Профили уровней 1–8', () => {
       'haste',
       'barkskin',
       'powerAttack',
-      'arcaneStrike',
-      'stoneskin'
+      'arcaneStrike'
     ]);
     expect(skillsForLevel(7).reduce((sum, skill) => sum + skill.ranks, 0)).toBe(14);
     expect(calcAC(state).total).toBe(27);
@@ -110,6 +109,8 @@ describe('Профили уровней 1–8', () => {
     expect([level1.jumpMax, level1.techMax]).toEqual([0, 0]);
     expect([level1.evolutionPool, level1.evolutionSpent]).toEqual([3, 3]);
     expect(level1.availableBuffs).not.toContain('haste');
+    expect(getLevelProfile(7).availableBuffs).not.toContain('stoneskin');
+    expect(getLevelProfile(8).availableBuffs).toContain('stoneskin');
     expect(level1.eidolonArmor).toBe(0);
 
     const level4 = getLevelProfile(4);

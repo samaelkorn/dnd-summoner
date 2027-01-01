@@ -10,7 +10,7 @@ const UNLOCK_LEVEL: Partial<Record<BuffKey, number>> = {
   barkskin: 4,
   powerAttack: 5,
   arcaneStrike: 7,
-  stoneskin: 7
+  stoneskin: 8
 };
 
 export function BuffGrid() {

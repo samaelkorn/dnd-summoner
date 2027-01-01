@@ -183,7 +183,8 @@ function buildProfile(level: CharacterLevel): LevelProfile {
   const availableBuffs: BuffKey[] = ['charge', 'mageArmor', 'shield'];
   if (level >= 4) availableBuffs.push('haste', 'barkskin');
   if (level >= 5) availableBuffs.push('powerAttack');
-  if (level >= 7) availableBuffs.push('arcaneStrike', 'stoneskin');
+  if (level >= 7) availableBuffs.push('arcaneStrike');
+  if (level >= 8) availableBuffs.push('stoneskin');
 
   return {
     level,
